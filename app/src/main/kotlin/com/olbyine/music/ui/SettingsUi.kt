@@ -705,7 +705,7 @@ private fun AppearancePage(state: MainUiState, viewModel: MainViewModel, onPickB
         )
         GroupDivider()
         ChoiceRow(
-            Icons.Rounded.ViewCarousel, "专辑样式", "网格；Cover Flow：封面叠成一摞放在毛玻璃上，滑动翻页；球形：专辑铺在一个可以拖着转的球面上，点正对你的封面打开。单曲列表的「磁贴墙」视图在音乐库右上角的分类与排序菜单里",
+            Icons.Rounded.ViewCarousel, "专辑样式", "网格；Cover Flow：封面叠成一摞放在毛玻璃上，滑动翻页；专辑浏览：通过可滚动的封面列表浏览和打开专辑。单曲列表的「磁贴墙」视图在音乐库右上角的分类与排序菜单里",
             listOf("grid" to "网格", "coverflow" to "Cover Flow", "sphere" to "专辑浏览"), settings.albumStyle, viewModel::setAlbumStyle,
         )
     }
@@ -1332,6 +1332,7 @@ private class Credit(
 )
 
 private val Credits = listOf(
+    Credit("Olbyine Music", "Huliang2597/olbyine-music", "Huliang2597", "AGPL-3.0", "原始播放器界面、组件、手势与动画来源", R.drawable.credit_avatar_neutral),
     Credit("洛雪音乐 LX Music", "lyswhut/lx-music-desktop", "lyswhut", "Apache-2.0", "自定义源协议、榜单与推荐歌单接口的参考实现"),
     Credit("LyricKt", "Zennmn/LyricKt", "Zennmn", "AGPL-3.0", "全屏歌词引擎：原生 Android 歌词视图与 TTML 解析（逐字扫光、弹簧滚动、对唱与和声），移植自 AMLL"),
     Credit("Apple Music-like Lyrics", "Steve-xmh/applemusic-like-lyrics", "Steve-xmh", "AGPL-3.0", "歌词动效的原始实现（经 LyricKt 移植）与流动背景算法", R.drawable.credit_avatar_neutral),
@@ -1375,6 +1376,10 @@ private fun AboutPage(state: MainUiState, viewModel: MainViewModel) {
         AboutRow()
         GroupDivider()
         LinkRow(Icons.Rounded.Gavel, "开源许可", "歌词引擎来自 LyricKt（AMLL 的原生移植），整体以 AGPL-3.0 提供") { licensesVisible = true }
+        GroupDivider()
+        LinkRow(Icons.Rounded.Public, "YinMusic 项目源码", "GitHub · AGPL-3.0 对应源码") {
+            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/yumjasper/YinMusic")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        }
     }
     SettingsGroup("更新") {
         SettingSwitch(
