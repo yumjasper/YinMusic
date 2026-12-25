@@ -35,5 +35,5 @@ if ($LASTEXITCODE -ne 0) { throw 'Signature failed' }
 & python "$PSScriptRoot/verify_release.py" $Signed --sdk $env:ANDROID_HOME
 if ($LASTEXITCODE -ne 0) { throw 'Signed release validation failed' }
 $digest = (Get-FileHash -LiteralPath $Signed -Algorithm SHA256).Hash.ToLower()
-Set-Content -LiteralPath (Join-Path $ReleaseOutput 'SHA256SUMS') -Encoding utf8 -Value "$digest  $File"
+[IO.File]::WriteAllText((Join-Path $ReleaseOutput 'SHA256SUMS'), "$digest  $File`n", [Text.UTF8Encoding]::new($false))
 Write-Output "Verified official release: $File"
