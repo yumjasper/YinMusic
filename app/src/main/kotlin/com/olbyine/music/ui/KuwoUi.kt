@@ -269,6 +269,8 @@ internal fun KuwoScreen(
                             matching = state.importing,
                             canLoadMore = key.startsWith("yin:") && state.yinCollectionMore,
                             loadingMore = state.loadingCollection,
+                            collectionError = if(key.startsWith("yin:"))state.yinCollectionError else null,
+                            onRetryCollection = if(key.startsWith("yin:"))yinBrowse?.retryCollection else null,
                             onLongPressSong = { index, song ->
                                 if (key.startsWith("lx:")) songMenu = Triple(key.removePrefix("lx:"), index, song)
                                 else if (song.isMatched) addTarget = listOf(song)
@@ -675,11 +677,18 @@ private fun KuwoDiscoverTab(
                 }
             }
         }
-        if(state.yinRecommendMore)item("more"){
+        if(state.yinRecommendError!=null)item("recommend-error"){
+            YinProductGlassPanel {
+                Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Text(state.yinRecommendError.orEmpty(),color=MaterialTheme.colorScheme.onSurfaceVariant)
+                    LocalYinBrowseActions.current?.let{PillButton("重试",it.retryRecommend,style=PillStyle.TONAL,enabled=!state.loadingRecommend)}
+                }
+            }
+        } else if(state.yinRecommendMore)item("more"){
             LocalYinBrowseActions.current?.let{YinMore(state.loadingRecommend,it.moreRecommend)}
         }
-        if(state.recommend.isEmpty()&&!state.loadingRecommend)item("empty"){
-            Text("当前音源没有返回推荐歌单，请检查服务器或切换音源。",Modifier.padding(12.dp),color=MaterialTheme.colorScheme.onSurfaceVariant)
+        if(state.recommend.isEmpty()&&!state.loadingRecommend&&state.yinRecommendError==null)item("empty"){
+            Text("该分类暂无歌单，可选择其他分类或音源。",Modifier.padding(12.dp),color=MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -828,7 +837,12 @@ private fun KuwoSearchTab(
                 Text(state.yinSongSearchMessage.orEmpty(), color=MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (showLists && state.yinPlaylistSearchMessage!=null) item("list-status") {
-                Text(state.yinPlaylistSearchMessage.orEmpty(), color=MaterialTheme.colorScheme.onSurfaceVariant)
+                Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Text(state.yinPlaylistSearchMessage.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if(state.yinPlaylistSearchError)LocalYinBrowseActions.current?.let{
+                        PillButton("重试",it.retryPlaylistSearch,style=PillStyle.TONAL,enabled=!state.searchingPlaylists)
+                    }
+                }
             }
             if(showSongs && state.results.isNotEmpty()) {
                 // The main results heading already labels this first song group.
@@ -1284,6 +1298,8 @@ private fun KuwoCollectionPage(
     onRemoveMany: ((List<Int>) -> Unit)? = null,
     canLoadMore:Boolean=false,
     loadingMore:Boolean=false,
+    collectionError:String?=null,
+    onRetryCollection:(()->Unit)?=null,
 ) {
     // 多选：和网易云歌单同一套交互，按行位置记选中项（洛雪歌单里可能有重复或未匹配的曲目）
     var selecting by remember(pageKey) { mutableStateOf(false) }
@@ -1343,8 +1359,15 @@ private fun KuwoCollectionPage(
                     Column(Modifier.weight(1f)) {
                         Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Spacer(Modifier.height(4.dp))
+                        val countLabel=when {
+                            pageKey.startsWith("yin:")&&songs.isEmpty()&&loadingMore -> "正在加载曲目…"
+                            pageKey.startsWith("yin:")&&songs.isEmpty()&&collectionError!=null -> "曲目加载未完成"
+                            pageKey.startsWith("yin:")&&songs.isEmpty() -> "该歌单暂无歌曲"
+                            pageKey.startsWith("yin:")&&(canLoadMore||loadingMore||collectionError!=null) -> "已加载 ${songs.size} 首"
+                            else -> "${songs.size} 首"
+                        }
                         Text(
-                            "${songs.size} 首" + (if (description.isNotBlank()) " · $description" else ""),
+                            countLabel + (if (description.isNotBlank()) " · $description" else ""),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 3,
@@ -1387,7 +1410,16 @@ private fun KuwoCollectionPage(
                 }
             }
         }
-        if(canLoadMore) item(key="yin-more-collection"){
+        if(collectionError!=null) item(key="yin-collection-error"){
+            YinProductGlassPanel {
+                Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Text(collectionError,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                    onRetryCollection?.let{PillButton("重试",it,style=PillStyle.TONAL,enabled=!loadingMore)}
+                }
+            }
+        } else if(songs.isEmpty()&&loadingMore) item(key="yin-collection-initial-loading"){
+            Box(Modifier.fillMaxWidth().height(88.dp),contentAlignment=Alignment.Center){OlbyineSpinner()}
+        } else if(canLoadMore) item(key="yin-more-collection"){
             LocalYinBrowseActions.current?.let{YinMore(loadingMore,it.moreCollection)}
         }
     }

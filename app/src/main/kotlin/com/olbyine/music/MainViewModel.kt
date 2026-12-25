@@ -308,12 +308,17 @@ data class KuwoUiState(
     val yinPlaylistSearchMore: Boolean = false,
     val yinSongSearchMessage: String? = null,
     val yinPlaylistSearchMessage: String? = null,
+    val yinPlaylistSearchError: Boolean = false,
+    val yinRecommendError: String? = null,
+    val yinCollectionError: String? = null,
     val yinRecommendPage: Int = 0,
+    val yinRecommendTotal: Int? = null,
     val yinRecommendMore: Boolean = false,
     val yinTags: List<Pair<String,String>> = emptyList(),
     val yinSorts: List<Pair<String,String>> = emptyList(),
     val yinTag: String = "",
     val yinCollectionPage: Int = 0,
+    val yinCollectionTotal: Int? = null,
     val yinCollectionMore: Boolean = false,
     val yinHomeStats: List<String> = emptyList(),
     val yinSourceCount: Int? = null,
@@ -1630,7 +1635,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
     private fun cancelYinBrowseRequests(){
         yinGeneration++;kuwoJob?.cancel();yinPlaylistSearchJob?.cancel();yinExploreJob?.cancel();yinBoardJob?.cancel();yinHomeJob?.cancel()
-        _kuwo.value=_kuwo.value.copy(loadingRecommend=false,loadingBoards=false,loadingCollection=false,searching=false,searchingPlaylists=false,yinHomeBusy=false,collection=null,collectionId="",yinCollectionPage=0,yinCollectionMore=false)
+        _kuwo.value=_kuwo.value.copy(loadingRecommend=false,loadingBoards=false,loadingCollection=false,searching=false,searchingPlaylists=false,yinHomeBusy=false,collection=null,collectionId="",yinCollectionPage=0,yinCollectionTotal=null,yinCollectionMore=false,yinCollectionError=null)
     }
     fun ensureYinProductPage(page:AppDestination)=activateYinProductPage(page)
     private fun activateYinProductPage(page:AppDestination){
@@ -1654,12 +1659,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val prev=_kuwo.value
         when(key){
             AppDestination.SEARCH,AppDestination.RECOMMEND -> {
-                _kuwo.value=prev.copy(results=emptyList(),playlists=emptyList(),hot=emptyList(),yinSearchPage=0,yinSearchMore=false,yinPlaylistSearchPage=0,yinPlaylistSearchMore=false)
+                _kuwo.value=prev.copy(results=emptyList(),playlists=emptyList(),hot=emptyList(),yinSearchPage=0,yinSearchMore=false,yinPlaylistSearchPage=0,yinPlaylistSearchMore=false,yinPlaylistSearchMessage=null,yinPlaylistSearchError=false)
                 yinHotSource=null;loadKuwoHot()
                 if(key==AppDestination.SEARCH&&prev.query.isNotBlank())repeatYinSearch(prev.query)
             }
             AppDestination.CHARTS -> {_kuwo.value=prev.copy(boards=emptyList());loadKuwoBoards()}
-            AppDestination.PLAYLISTS -> {_kuwo.value=prev.copy(recommend=emptyList(),yinRecommendPage=0,yinRecommendMore=false,yinTags=emptyList(),yinSorts=emptyList(),yinTag="",recommendSort="");loadKuwoRecommend(false)}
+            AppDestination.PLAYLISTS -> {_kuwo.value=prev.copy(recommend=emptyList(),yinRecommendPage=0,yinRecommendTotal=null,yinRecommendMore=false,yinTags=emptyList(),yinSorts=emptyList(),yinTag="",recommendSort="",yinRecommendError=null);loadKuwoRecommend(false)}
             else -> Unit
         }
     }
@@ -1694,11 +1699,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
     fun searchKuwoPlaylists(query:String){yinSearchKind="playlist";kuwoJob?.cancel();searchYinLists(query,false)}
     fun moreYinPlaylistSearch(){if(_kuwo.value.yinPlaylistSearchMore&&!_kuwo.value.searchingPlaylists)searchYinLists(_kuwo.value.query,true)}
+    fun retryYinPlaylistSearch(){val s=_kuwo.value;if(!s.searchingPlaylists&&s.query.isNotBlank())searchYinLists(s.query,s.yinPlaylistSearchPage>0)}
     private fun searchYinLists(query:String,append:Boolean){
         val before=_kuwo.value;val source=yinConcreteProvider();val generation=yinGeneration
         val page=if(append)before.yinPlaylistSearchPage+1 else 1
         yinPlaylistSearchJob?.cancel()
-        _kuwo.value=before.copy(query=query,searching=if(yinSearchKind=="all")before.searching else false,searchingPlaylists=query.isNotBlank(),yinPlaylistSearchMessage=null,
+        _kuwo.value=before.copy(query=query,searching=if(yinSearchKind=="all")before.searching else false,searchingPlaylists=query.isNotBlank(),yinPlaylistSearchMessage=null,yinPlaylistSearchError=false,
             playlists=if(append)before.playlists else emptyList(),yinPlaylistSearchPage=if(append)before.yinPlaylistSearchPage else 0,
             yinPlaylistSearchMore=append&&before.yinPlaylistSearchMore)
         if(query.isBlank())return
@@ -1711,7 +1717,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 _kuwo.value=_kuwo.value.copy(playlists=list,searchingPlaylists=false,yinPlaylistSearchPage=page,
                     yinPlaylistSearchMore=response.hasMore(list.size)&&list.size>prior.size,yinPlaylistSearchMessage=if(list.isEmpty())"未找到歌单" else null)
             }catch(e:CancellationException){throw e}catch(e:Exception){
-                if(yinGeneration==generation&&yinSearchKind in setOf("playlist","all")&&_kuwo.value.query==query)_kuwo.value=_kuwo.value.copy(searchingPlaylists=false,yinPlaylistSearchMessage="歌单搜索失败，请检查服务器或网络")
+                if(yinGeneration==generation&&yinSearchKind in setOf("playlist","all")&&_kuwo.value.query==query)_kuwo.value=_kuwo.value.copy(searchingPlaylists=false,yinPlaylistSearchError=true,yinPlaylistSearchMessage=com.olbyine.music.data.YinOnlineBridge.collectionFailureMessage(e))
             }
         }
     }
@@ -1734,29 +1740,49 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val s=_kuwo.value
         if(s.yinCollectionMore&&!s.loadingCollection&&s.collectionId.startsWith("yin:"))openYinCollection(s.collectionId,true)
     }
+    fun retryYinCollection(){
+        val s=_kuwo.value
+        if(!s.loadingCollection&&s.collectionId.startsWith("yin:")&&s.yinCollectionError!=null)
+            openYinCollection(s.collectionId,s.yinCollectionPage>0)
+    }
     private fun openYinCollection(key:String,append:Boolean){
         val before=_kuwo.value;val generation=yinGeneration
-        val page=if(append)before.yinCollectionPage+1 else 1
+        val same=append&&before.collectionId==key
+        val page=if(same)before.yinCollectionPage+1 else 1
+        val bridge=com.olbyine.music.data.YinOnlineBridge
+        val preview=if(same)before.collection else bridge.collectionPreview(key)
         kuwoJob?.cancel()
-        _kuwo.value=before.copy(loadingCollection=true,message=null,searching=false,searchingPlaylists=false)
+        // Enter the selected detail immediately. Its real list title/cover remain
+        // visible while loading/retrying; never retain another collection's songs.
+        _kuwo.value=before.copy(collection=preview?:com.olbyine.music.data.KuwoCollection(
+            if(key.startsWith("yin:BOARD:"))"排行榜" else "歌单",null,emptyList()),collectionId=key,
+            loadingCollection=true,message=null,searching=false,searchingPlaylists=false,
+            yinCollectionPage=if(same)before.yinCollectionPage else 0,
+            yinCollectionTotal=if(same)before.yinCollectionTotal else null,
+            yinCollectionMore=same&&before.yinCollectionMore,yinCollectionError=null)
         kuwoJob=viewModelScope.launch{
             try{
                 val response=if(key.startsWith("yin:BOARD:"))
-                    com.olbyine.music.data.YinOnlineBridge.boardPage(app,key.removePrefix("yin:BOARD:"),page)
-                else com.olbyine.music.data.YinOnlineBridge.playlistPage(app,key.removePrefix("yin:PLAYLIST:").toLong(),page)
-                if(yinGeneration!=generation)return@launch
-                val prior=if(append&&before.collectionId==key)before.collection?.songs.orEmpty() else emptyList()
+                    bridge.boardPage(app,key.removePrefix("yin:BOARD:"),page)
+                else bridge.playlistPage(app,key.removePrefix("yin:PLAYLIST:").toLong(),page)
+                if(yinGeneration!=generation||_kuwo.value.collectionId!=key)return@launch
+                val prior=if(same)before.collection?.songs.orEmpty() else emptyList()
                 val list=(prior+response.collection.songs).distinctBy{it.mediaId}
+                val total=listOfNotNull(if(same)before.yinCollectionTotal else null,response.page.total).maxOrNull()
+                val stalled=same&&list.size==prior.size&&(response.page.returnedRows>0||(total!=null&&list.size<total))
                 _kuwo.value=_kuwo.value.copy(collection=response.collection.copy(songs=list),collectionId=key,loadingCollection=false,
-                    yinCollectionPage=page,yinCollectionMore=response.page.hasMore(list.size)&&list.size>prior.size)
+                    yinCollectionPage=if(stalled)before.yinCollectionPage else page,yinCollectionTotal=total,
+                    yinCollectionMore=stalled||(response.page.returnedRows>0&&(total==null||list.size<total)&&list.size>prior.size),
+                    yinCollectionError=if(stalled)"音源未返回有效的下一页，已加载曲目已保留，请重试。" else null)
             }catch(e:CancellationException){throw e}catch(e:Exception){
-                if(yinGeneration==generation)_kuwo.value=_kuwo.value.copy(loadingCollection=false,message=e.message?:"读取详情失败")
+                if(yinGeneration==generation&&_kuwo.value.collectionId==key)_kuwo.value=_kuwo.value.copy(
+                    loadingCollection=false,yinCollectionError=bridge.collectionFailureMessage(e))
             }
         }
     }
     fun closeKuwoCollection(){
         kuwoJob?.cancel()
-        _kuwo.value=_kuwo.value.copy(collection=null,collectionId="",loadingCollection=false,yinCollectionPage=0,yinCollectionMore=false)
+        _kuwo.value=_kuwo.value.copy(collection=null,collectionId="",loadingCollection=false,yinCollectionPage=0,yinCollectionTotal=null,yinCollectionMore=false,yinCollectionError=null)
     }
 
     fun loadKuwoExplore(){
@@ -1775,12 +1801,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _kuwo.value=_kuwo.value.copy(yinTag=tag);loadKuwoRecommend(false)
     }
     fun moreYinRecommend(){if(_kuwo.value.yinRecommendMore&&!_kuwo.value.loadingRecommend)loadKuwoRecommend(true)}
+    fun retryYinRecommend(){val s=_kuwo.value;if(!s.loadingRecommend)loadKuwoRecommend(s.yinRecommendPage>0&&s.recommend.isNotEmpty())}
     private fun loadKuwoRecommend(append:Boolean){
         val before=_kuwo.value;val source=yinConcreteProvider();val generation=yinGeneration
         val page=if(append)before.yinRecommendPage+1 else 1
         yinExploreJob?.cancel()
         _kuwo.value=before.copy(loadingRecommend=true,message=null,recommend=if(append)before.recommend else emptyList(),
-            yinRecommendMore=append&&before.yinRecommendMore)
+            yinRecommendPage=if(append)before.yinRecommendPage else 0,yinRecommendTotal=if(append)before.yinRecommendTotal else null,yinRecommendError=null,yinRecommendMore=append&&before.yinRecommendMore)
         yinExploreJob=viewModelScope.launch{
             try{
                 val filters=if(before.yinSorts.isEmpty()||before.yinTags.isEmpty())com.olbyine.music.data.YinOnlineBridge.songListFilters(app,source) else null
@@ -1795,10 +1822,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 if(yinGeneration!=generation)return@launch
                 val prior=if(append)before.recommend else emptyList()
                 val list=(prior+response.items).distinctBy{it.id}
-                _kuwo.value=_kuwo.value.copy(recommend=list,loadingRecommend=false,yinRecommendPage=page,
-                    yinRecommendMore=response.hasMore(list.size)&&list.size>prior.size)
+                val total=listOfNotNull(if(append)before.yinRecommendTotal else null,response.total).maxOrNull()
+                val stalled=append&&list.size==prior.size&&(response.returnedRows>0||(total!=null&&list.size<total))
+                _kuwo.value=_kuwo.value.copy(recommend=list,loadingRecommend=false,
+                    yinRecommendPage=if(stalled)before.yinRecommendPage else page,yinRecommendTotal=total,
+                    yinRecommendMore=stalled||(response.returnedRows>0&&(total==null||list.size<total)&&list.size>prior.size),
+                    yinRecommendError=if(stalled)"音源未返回有效的下一页，已加载歌单已保留，请重试。" else null)
             }catch(e:CancellationException){throw e}catch(e:Exception){
-                if(yinGeneration==generation)_kuwo.value=_kuwo.value.copy(loadingRecommend=false,message=e.message?:"推荐失败")
+                if(yinGeneration==generation)_kuwo.value=_kuwo.value.copy(loadingRecommend=false,yinRecommendError=com.olbyine.music.data.YinOnlineBridge.collectionFailureMessage(e))
             }
         }
     }

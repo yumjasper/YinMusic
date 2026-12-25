@@ -17,7 +17,8 @@ import androidx.compose.ui.unit.dp
 import com.olbyine.music.KuwoUiState
 internal data class YinBrowseActions(
     val refreshHome:()->Unit,val random:()->Unit,val selectTag:(String)->Unit,
-    val moreRecommend:()->Unit,val moreSongs:()->Unit,val morePlaylistSearch:()->Unit,val moreCollection:()->Unit
+    val moreRecommend:()->Unit,val moreSongs:()->Unit,val morePlaylistSearch:()->Unit,val moreCollection:()->Unit,
+    val retryRecommend:()->Unit,val retryPlaylistSearch:()->Unit,val retryCollection:()->Unit
 )
 internal val LocalYinBrowseActions=staticCompositionLocalOf<YinBrowseActions?>{null}
 @Composable internal fun YinHomeCard(state:KuwoUiState,actions:YinBrowseActions){

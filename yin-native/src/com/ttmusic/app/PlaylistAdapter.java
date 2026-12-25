@@ -49,13 +49,15 @@ public class PlaylistAdapter extends BaseAdapter {
             if (o == null) continue;
             Item it = new Item();
             it.raw = o;
-            it.id = Ui.safe(o.optString("id", o.optString("songListId", "")));
-            it.name = Ui.safe(o.optString("name", ""));
-            it.author = Ui.safe(o.optString("author", o.optString("nickname", o.optString("creator", ""))));
-            it.img = ImageLoader.artworkUrl(o);
-            it.desc = Ui.safe(o.optString("desc", o.optString("description", "")));
-            it.playCount = Ui.safe(o.optString("play_count", o.optString("playCount", o.optString("playCountText", ""))));
-            it.source = Ui.safe(o.optString("source", ""));
+            it.id = PlaylistResponse.scalarText(o, "id", "songListId", "playlistId");
+            it.name = PlaylistResponse.humanText(o, "name", "title");
+            it.author = PlaylistResponse.humanText(o, "author", "nickname", "creator");
+            if(it.author.isEmpty())it.author=PlaylistResponse.humanText(o.optJSONObject("creator"),"nickname","name","username");
+            it.img = ImageLoader.artworkUrl(o); // only actual URL syntax is accepted by ImageLoader
+            it.desc = PlaylistResponse.humanText(o, "desc", "description");
+            it.playCount = PlaylistResponse.humanText(o, "play_count", "playCount", "playCountText");
+            it.source = PlaylistResponse.scalarText(o, "source");
+            if(it.id.isEmpty() || it.name.isEmpty()) continue;
             out.add(it);
         }
         return out;

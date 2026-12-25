@@ -985,7 +985,8 @@ private fun OlbyineAppContent(state: MainUiState, lyrics: LyricsDocument, viewMo
                                 onSearch={viewModel.navigateTo(AppDestination.SEARCH)})
                             YinRecommendationHome(kuwoState,if(yinProductRoot)0.dp else scaffoldPadding.calculateBottomPadding(),
                                 YinBrowseActions(viewModel::loadYinHome,viewModel::playYinRandom,viewModel::setYinRecommendTag,
-                                    viewModel::moreYinRecommend,viewModel::moreYinSongs,viewModel::moreYinPlaylistSearch,viewModel::moreYinCollection),
+                                    viewModel::moreYinRecommend,viewModel::moreYinSongs,viewModel::moreYinPlaylistSearch,viewModel::moreYinCollection,
+                                    viewModel::retryYinRecommend,viewModel::retryYinPlaylistSearch,viewModel::retryYinCollection),
                                 onLoadHot=viewModel::loadKuwoHot,
                                 onSearch={ word -> viewModel.navigateTo(AppDestination.SEARCH);viewModel.searchKuwo(word) },
                                 onCharts={viewModel.navigateTo(AppDestination.CHARTS)},onPlaylists={viewModel.navigateTo(AppDestination.PLAYLISTS)},
@@ -1098,7 +1099,8 @@ private fun OlbyineAppContent(state: MainUiState, lyrics: LyricsDocument, viewMo
                                             accountRevision=accountHubRevision)
                                     }},
                                     yinBrowse = YinBrowseActions(viewModel::loadYinHome,viewModel::playYinRandom,viewModel::setYinRecommendTag,
-                                        viewModel::moreYinRecommend,viewModel::moreYinSongs,viewModel::moreYinPlaylistSearch,viewModel::moreYinCollection),
+                                        viewModel::moreYinRecommend,viewModel::moreYinSongs,viewModel::moreYinPlaylistSearch,viewModel::moreYinCollection,
+                                    viewModel::retryYinRecommend,viewModel::retryYinPlaylistSearch,viewModel::retryYinCollection),
 
                                     onRecommendSort = viewModel::setKuwoRecommendSort,
                                     onOpenBoard = viewModel::openKuwoBoard,

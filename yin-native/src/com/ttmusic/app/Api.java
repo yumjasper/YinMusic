@@ -270,15 +270,15 @@ public final class Api {
     }
 
     public static JSONObject songListList(String source, String tagId, String sortId, int page) throws Exception {
-        return getJson("/api/music/songList/list?source=" + enc(source) + "&tagId=" + enc(tagId) + "&sortId=" + enc(sortId) + "&page=" + page, true);
+        return PlaylistResponse.collection(getJson("/api/music/songList/list?source=" + enc(source) + "&tagId=" + enc(tagId) + "&sortId=" + enc(sortId) + "&page=" + page, true), source, page);
     }
 
     public static JSONObject songListDetail(String source, String id, int page) throws Exception {
-        return getJson("/api/music/songList/detail?source=" + enc(source) + "&id=" + enc(id) + "&page=" + page, true);
+        return PlaylistResponse.detail(getJson("/api/music/songList/detail?source=" + enc(source) + "&id=" + enc(id) + "&page=" + page, true), source, page);
     }
 
     public static JSONObject songListSearch(String source, String text, int page) throws Exception {
-        return getJson("/api/music/songList/search?source=" + enc(source) + "&text=" + enc(text) + "&page=" + page, true);
+        return PlaylistResponse.collection(getJson("/api/music/songList/search?source=" + enc(source) + "&text=" + enc(text) + "&page=" + page, true), source, page);
     }
 
     public static JSONArray hotSearch(String source) {

@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
 import com.ttmusic.app.Song
+import com.ttmusic.app.Api
+import com.ttmusic.app.PlaylistResponse
 import com.ttmusic.app.YinNativeBridge
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -95,10 +97,30 @@ internal object YinOnlineBridge {
         require(page >= 1) { "YinMusic 后端页码从 1 开始" }
         return page
     }
-    private fun text(row: JSONObject, vararg keys: String): String =
-        keys.asSequence().map { key ->
-            if (row.isNull(key)) "" else row.optString(key, "").trim()
-        }.firstOrNull { it.isNotEmpty() && !it.equals("null", ignoreCase = true) }.orEmpty()
+    private fun text(row: JSONObject, vararg keys: String): String = PlaylistResponse.scalarText(row, *keys)
+    private fun human(row: JSONObject, vararg keys: String): String = PlaylistResponse.humanText(row, *keys)
+
+    /** Only known-safe diagnostic messages are rendered; never a raw provider object/body. */
+    fun collectionFailureMessage(error: Throwable): String = when (error) {
+        is PlaylistResponse.Unavailable -> error.message ?: "音源详情暂不可用，请重试。"
+        is Api.ApiException -> when (error.code) {
+            401 -> "登录已失效，请重新登录后重试。"
+            403 -> "服务器未授权此请求，请检查账号后重试。"
+            404 -> "当前音源接口不可用，请重试。"
+            else -> "服务器请求失败（HTTP ${error.code}），请重试。"
+        }
+        else -> "未能完成音源请求，请检查服务器或网络后重试。"
+    }
+
+    /** The selected list row's actual metadata is retained during requests/failures. */
+    fun collectionPreview(key: String): KuwoCollection? {
+        val header = when {
+            key.startsWith("yin:BOARD:") -> boardHeaders[key.removePrefix("yin:BOARD:")]
+            key.startsWith("yin:PLAYLIST:") -> key.removePrefix("yin:PLAYLIST:").toLongOrNull()?.let(playlistHeaders::get)
+            else -> null
+        } ?: return null
+        return KuwoCollection(header.title, header.cover, emptyList(), header.description)
+    }
 
     private fun objects(rows: JSONArray): Sequence<JSONObject> =
         (0 until rows.length()).asSequence().mapNotNull(rows::optJSONObject)
@@ -196,11 +218,11 @@ internal object YinOnlineBridge {
         requireNetwork(context); val code = provider(source)
         objects(array(YinNativeBridge.charts(code))).mapNotNull { row ->
             val rawId = text(row, "bangid", "id")
-            val name = text(row, "name")
+            val name = human(row, "name")
             if (rawId.isEmpty() || name.isEmpty()) return@mapNotNull null
             val token = "yin-board:" + Uri.encode(code) + ":" + Uri.encode(rawId)
             val ref = RemoteRef(code, rawId)
-            val description = text(row, "desc", "description", "info")
+            val description = human(row, "desc", "description", "info")
             val cover = artwork(row)
             boardRefs[token] = ref
             boardHeaders[token] = CollectionHeader(name, cover, description)
@@ -231,14 +253,14 @@ internal object YinOnlineBridge {
         PlaylistFilters(tags, sorts)
     }
     private fun choice(row: JSONObject): Choice? {
-        val id = text(row, "id"); val name = text(row, "name")
+        val id = text(row, "id"); val name = human(row, "name")
         return if (id.isNotEmpty() && name.isNotEmpty()) Choice(id, name) else null
     }
 
     private fun playlistRows(rows: JSONArray, defaultSource: String): List<KuwoPlaylist> =
         objects(rows).mapNotNull { row ->
             val rawId = text(row, "id", "songListId")
-            val name = text(row, "name")
+            val name = human(row, "name")
             if (rawId.isBlank() || name.isBlank()) return@mapNotNull null
             val code = text(row, "source").ifBlank { defaultSource }
             if (!sources.any { it.code == code }) return@mapNotNull null
@@ -248,7 +270,7 @@ internal object YinOnlineBridge {
                 ?.takeIf { it <= Int.MAX_VALUE }?.toInt()
             val playText = text(row, "play_count", "playCount", "playCountText").takeIf(String::isNotBlank)
             val playCount = exactNonnegativeLong(row, "play_count", "playCount", "playCountText")
-            val description = text(row, "desc", "description")
+            val description = human(row, "desc", "description")
             val cover = artwork(row)
             playlistDetails[id] = PlaylistFacts(ref, songCount, playCount, playText)
             playlists[id] = ref
@@ -257,8 +279,8 @@ internal object YinOnlineBridge {
             KuwoPlaylist(
                 id = id, name = name, coverUrl = cover,
                 songCount = songCount ?: -1, playCount = playCount ?: -1L,
-                creator = text(row, "author", "nickname", "creator"),
-                tags = text(row, "tags", "tag"),
+                creator = human(row, "author", "nickname", "creator"),
+                tags = human(row, "tags", "tag"),
                 description = description,
             )
         }.toList()
@@ -268,8 +290,10 @@ internal object YinOnlineBridge {
         withContext(Dispatchers.IO) {
             requireNetwork(context); val code = provider(source); val p = pageNumber(page)
             val result = YinNativeBridge.songLists(code, tagId, sortId, p)
-            val rows = array(result)
-            Page(playlistRows(rows, code), p, rows.length(), total(result))
+            val rows = result.optJSONArray("list") ?: throw PlaylistResponse.Unavailable("音源未返回有效歌单目录，请重试。")
+            val items = playlistRows(rows, code)
+            if (rows.length() > 0 && items.isEmpty()) throw PlaylistResponse.Unavailable("音源返回的歌单身份无法识别，请重试。")
+            Page(items, p, rows.length(), total(result))
         }
 
     suspend fun searchSongLists(context: Context, source: String, query: String, page: Int = 1): Page<KuwoPlaylist> =
@@ -277,8 +301,10 @@ internal object YinOnlineBridge {
             requireNetwork(context); val code = provider(source); val p = pageNumber(page)
             if (query.isBlank()) return@withContext Page(emptyList(), p, 0, null)
             val result = YinNativeBridge.searchSongLists(code, query.trim(), p)
-            val rows = array(result)
-            Page(playlistRows(rows, code), p, rows.length(), total(result))
+            val rows = result.optJSONArray("list") ?: throw PlaylistResponse.Unavailable("音源未返回有效歌单目录，请重试。")
+            val items = playlistRows(rows, code)
+            if (rows.length() > 0 && items.isEmpty()) throw PlaylistResponse.Unavailable("音源返回的歌单身份无法识别，请重试。")
+            Page(items, p, rows.length(), total(result))
         }
     suspend fun searchPlaylists(context: Context, query: String, source: String = "kw", page: Int = 1): List<KuwoPlaylist> =
         searchSongLists(context, source, query, page).items
@@ -316,13 +342,14 @@ internal object YinOnlineBridge {
         aggregateCollection(maxPages) { page -> playlistPage(context, id, page) }
 
     private fun makeCollection(context: Context, root: JSONObject, ref: RemoteRef, page: Int, known: CollectionHeader?): CollectionPage {
-        val rows = array(root)
+        val rows = root.optJSONArray("list") ?: throw PlaylistResponse.Unavailable("音源未返回有效曲目列表，请重试。")
         val songs = songRows(context, rows, ref.source)
+        if (rows.length() > 0 && songs.isEmpty()) throw PlaylistResponse.Unavailable("音源返回的曲目信息无法识别，请重试。")
         val header = KuwoCollection(
-            title = text(root, "title", "name").ifBlank { known?.title.orEmpty() },
+            title = human(root, "title", "name").ifBlank { known?.title.orEmpty() },
             coverUrl = artwork(root) ?: known?.cover,
             songs = songs,
-            description = text(root, "desc", "description", "info").ifBlank { known?.description.orEmpty() },
+            description = human(root, "desc", "description", "info").ifBlank { known?.description.orEmpty() },
         )
         return CollectionPage(header, Page(songs, page, rows.length(), total(root)), ref)
     }

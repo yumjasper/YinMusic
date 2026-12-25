@@ -94,6 +94,7 @@ public class PlaylistsTab extends Tab {
     private boolean loadingList = false;
     private boolean loadingTags = false;
     private boolean hasMore = false;
+    private boolean listFailed = false;
     private int tagGen = 0;
     private int listGen = 0;
     private int detailGen = 0;
@@ -192,6 +193,7 @@ public class PlaylistsTab extends Tab {
         listStatus = Ui.tv(a, "选择分类浏览精选歌单", 14, Ui.MUTED, false);
         listStatus.setPadding(0, Ui.dp(a,8), 0, Ui.dp(a,8));
         listMode.addView(listStatus);
+        listStatus.setOnClickListener(v -> { if (!loadingList && listFailed) loadLists(page == 1); });
 
         playlistView = new ListView(a);
         LibraryChrome.list(playlistView);
@@ -201,10 +203,9 @@ public class PlaylistsTab extends Tab {
         listFooter.setPadding(0, Ui.dp(a, 16), 0, Ui.dp(a, 20));
         listFooter.setVisibility(View.GONE);
         listFooter.setOnClickListener(v -> {
-            if (!loadingList && hasMore) {
-                page++;
-                loadLists(false);
-            }
+            if (loadingList) return;
+            if (listFailed) { loadLists(page == 1); return; }
+            if (hasMore) { page++; loadLists(false); }
         });
         playlistView.addFooterView(listFooter, null, false);
         playlistAdapter = new PlaylistAdapter(a, this::openDetail);
@@ -347,6 +348,7 @@ public class PlaylistsTab extends Tab {
         sorts.clear();
         playlistAdapter.clear();
         hasMore = false;
+        listFailed = false;
         listFooter.setVisibility(View.GONE);
         listStatus.setVisibility(View.VISIBLE);
         listStatus.setText("正在加载分类…");
@@ -454,6 +456,7 @@ public class PlaylistsTab extends Tab {
         final String tagId = currentTagId;
         final String sortId = currentSortId;
         loadingList = true;
+        listFailed = false;
         listStatus.setVisibility(View.VISIBLE);
         listStatus.setText(bySearch ? "正在搜索歌单「" + kw + "」…" : "正在加载歌单…");
         updateListFooter();
@@ -475,6 +478,16 @@ public class PlaylistsTab extends Tab {
             App.ui(() -> {
                 if (myGen != listGen || a.isFinishing()) return;
                 loadingList = false;
+                if (ferr != null) {
+                    listFailed = true;
+                    hasMore = false;
+                    listStatus.setVisibility(View.VISIBLE);
+                    listStatus.setText("音源歌单加载失败：" + ferr + "\n点击重试");
+                    listFooter.setText("重试");
+                    listFooter.setVisibility(View.VISIBLE);
+                    return;
+                }
+                listFailed = false;
                 total = ftot;
                 if (reset) playlistAdapter.setItems(fitems);
                 else playlistAdapter.append(fitems);
@@ -526,40 +539,66 @@ public class PlaylistsTab extends Tab {
         final String id = item.id;
         App.bg(() -> {
             List<Song> all = new ArrayList<>();
+            JSONObject loadedHead = null;
             String err = null;
             try {
                 int pg = 1;
-                int tot = -1;
+                int expected = -1;
                 while (pg <= 10) {
                     JSONObject o = Api.songListDetail(src, id, pg);
-                    JSONArray arr = o.optJSONArray("list");
-                    int t = o.optInt("total", -1);
-                    if (t > 0) tot = t;
-                    if (arr == null || arr.length() == 0) break;
-                    for (int i = 0; i < arr.length(); i++) {
-                        JSONObject so = arr.optJSONObject(i);
-                        if (so != null) all.add(new Song(so));
+                    if (pg == 1) loadedHead = o;
+                    JSONArray arr = o.getJSONArray("list");
+                    int declared = o.optInt("total", -1);
+                    if (declared >= 0) expected = Math.max(expected, declared); // later empty pages cannot erase a previously reported total
+                    if (arr.length() == 0) {
+                        if (expected > all.size()) throw new PlaylistResponse.Unavailable(PlaylistResponse.DETAIL_UNAVAILABLE);
+                        break;
                     }
-                    if (tot > 0 && all.size() >= tot) break;
-                    if (arr.length() < 20) break;
+                    for (int i = 0; i < arr.length(); i++) all.add(new Song(arr.getJSONObject(i)));
+                    if (expected >= 0 && all.size() >= expected) break;
+                    int limit = o.optInt("limit", -1);
+                    if (expected < 0 && arr.length() < (limit > 0 ? limit : 20)) break;
                     pg++;
                 }
+                if (expected > all.size()) throw new PlaylistResponse.Unavailable("歌单曲目未全部返回，请重试。");
             } catch (Exception e) {
                 err = App.errMsg(e);
             }
+            final JSONObject safeHead = loadedHead;
             final List<Song> fall = all;
             final String ferr = err;
             App.ui(() -> {
                 if (myGen != detailGen || a.isFinishing()) return;
+                if (safeHead != null) {
+                    String name=PlaylistResponse.humanText(safeHead,"name","title");
+                    String cover=ImageLoader.artworkUrl(safeHead);
+                    String desc=PlaylistResponse.humanText(safeHead,"desc","description");
+                    String author=PlaylistResponse.humanText(safeHead,"author");
+                    String playCount=PlaylistResponse.humanText(safeHead,"play_count","playCount");
+                    if (!name.isEmpty()) detailTitle.setText(name);
+                    if (!cover.isEmpty()) { detailCover.setTag(R.drawable.ic_note,detailTitle.getText().toString()); ImageLoader.load(detailCover,cover,Ui.dp(a,216)); }
+                    if (!desc.isEmpty()) { detailDesc.setText(desc.replace("\n"," ")); detailDesc.setVisibility(View.VISIBLE); }
+                    if (!author.isEmpty()||!playCount.isEmpty()) {
+                        if (author.isEmpty()) author=item.author;
+                        if (playCount.isEmpty()) playCount=item.playCount;
+                        StringBuilder confirmed=new StringBuilder(author);
+                        if(!playCount.isEmpty()) { if(confirmed.length()>0)confirmed.append(" · "); confirmed.append("播放 ").append(playCount); }
+                        String platform=Ui.sourceName(src);
+                        if(!platform.isEmpty()){ if(confirmed.length()>0)confirmed.append(" · ");confirmed.append(platform); }
+                        detailMeta.setText(confirmed.toString());
+                    }
+                }
                 detailAdapter.setItems(fall);
                 detailAdapter.setPlayingKey(currentKey());
                 detailPlayAll.setEnabled(!fall.isEmpty());
-                if(fall.isEmpty()){
-                    detailEmpty.removeAllViews();
-                    detailEmpty.setVisibility(View.VISIBLE);
-                    detailEmpty.addView(LibraryChrome.state(a,"\u6b64\u6b4c\u5355\u6682\u65e0\u66f2\u76ee",
-                        ferr!=null?"\u672a\u80fd\u5b8c\u6210\u52a0\u8f7d\uff0c\u8bf7\u91cd\u8bd5\u3002":"\u53ef\u8fd4\u56de\u5217\u8868\u9009\u62e9\u5176\u4ed6\u6b4c\u5355\u3002",
-                        ferr!=null?"\u91cd\u8bd5":null,()->openDetail(item)),Ui.match());
+                detailEmpty.removeAllViews();
+                detailEmpty.setVisibility((ferr != null || fall.isEmpty()) ? View.VISIBLE : View.GONE);
+                if (ferr != null) {
+                    detailEmpty.addView(LibraryChrome.state(a,"音源歌单详情暂不可用",
+                        "未能完成加载，请重试。","重试",()->openDetail(item)),Ui.match());
+                } else if (fall.isEmpty()) {
+                    detailEmpty.addView(LibraryChrome.state(a,"此歌单暂无曲目",
+                        "可返回列表选择其他歌单。",null,null),Ui.match());
                 }
                 if (fall.isEmpty()) {
                     detailStatus.setText(ferr != null ? "加载失败：" + ferr : "该歌单暂无歌曲");

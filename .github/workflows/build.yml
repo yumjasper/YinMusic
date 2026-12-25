@@ -26,8 +26,15 @@ jobs:
         run: |
           mkdir -p build/account-tests
           androidJar="$ANDROID_HOME/platforms/android-37.0/android.jar"
-          javac -encoding UTF-8 -cp "$androidJar" -d build/account-tests $(find tests/account/src -name '*.java') yin-native/src/com/ttmusic/app/Prefs.java yin-native/src/com/ttmusic/app/AutoLogin.java yin-native/src/com/ttmusic/app/Api.java
+          javac -encoding UTF-8 -cp "$androidJar" -d build/account-tests $(find tests/account/src -name '*.java') yin-native/src/com/ttmusic/app/Prefs.java yin-native/src/com/ttmusic/app/AutoLogin.java yin-native/src/com/ttmusic/app/Api.java yin-native/src/com/ttmusic/app/PlaylistResponse.java
           java -cp "build/account-tests:$androidJar" com.ttmusic.app.SanitizedAccountTest
+      - name: Test playlist response contract
+        run: |
+          mkdir -p build/playlist-tests
+          curl --fail --silent --show-error --location https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar --output build/playlist-tests/json.jar
+          printf '%s  %s\n' '3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed' 'build/playlist-tests/json.jar' | sha256sum -c -
+          javac -encoding UTF-8 -cp build/playlist-tests/json.jar -d build/playlist-tests yin-native/src/com/ttmusic/app/PlaylistResponse.java tests/playlist/src/com/ttmusic/app/PlaylistResponseTest.java
+          java -cp build/playlist-tests:build/playlist-tests/json.jar com.ttmusic.app.PlaylistResponseTest
       - name: Build unsigned ARM64 product
         run: ./gradlew --no-daemon :app:assembleRelease -PyinAbi=arm64-v8a --console=plain
       - uses: actions/upload-artifact@v4
