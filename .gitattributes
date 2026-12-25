@@ -1,0 +1,4 @@
+# Preserve byte-exact imported source and third-party license files.
+* -text
+gradlew text eol=lf
+*.sh text eol=lf

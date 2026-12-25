@@ -1,0 +1,2356 @@
+{
+  "commit": "04cb584cf2fc4df8d592bdd91523a35f4651a37e",
+  "files": [
+    {
+      "upstream": "LICENSE",
+      "path": "LICENSE",
+      "upstream_import_sha256": "36b91fbcfdd677f4aa80e89666521fa132c6b25c225789b18f5ca57aad0385f5"
+    },
+    {
+      "upstream": "THIRD_PARTY_NOTICES.md",
+      "path": "THIRD_PARTY_NOTICES.md",
+      "upstream_import_sha256": "6fd89b20074a8d6cee036f5608932fd61a6c80ae43a6cb6cb3104bb9ddf7205e"
+    },
+    {
+      "upstream": "alac-decoder/build.gradle",
+      "path": "alac-decoder/build.gradle",
+      "upstream_import_sha256": "f455ac55c9dbfef2f6ad7d0386608146d6cafe463926b910155bc1f1fbe4761b"
+    },
+    {
+      "upstream": "alac-decoder/consumer-rules.pro",
+      "path": "alac-decoder/consumer-rules.pro",
+      "upstream_import_sha256": "f7733bff2a7237f78935cc39461ab45ed21b3149c28588f949f133861e091530"
+    },
+    {
+      "upstream": "alac-decoder/src/main/AndroidManifest.xml",
+      "path": "alac-decoder/src/main/AndroidManifest.xml",
+      "upstream_import_sha256": "faaba9392e4f5baf2dfc419b7598c06068afc4cf53f57dee439078abd607da41"
+    },
+    {
+      "upstream": "alac-decoder/src/main/java/com/beatofthedrum/AlacDecodeUtils.java",
+      "path": "alac-decoder/src/main/java/com/beatofthedrum/AlacDecodeUtils.java",
+      "upstream_import_sha256": "d5f18b4ff1df57d162f27b59814fea41fb1a72235a39c81cef2da10999681d90"
+    },
+    {
+      "upstream": "alac-decoder/src/main/java/com/beatofthedrum/AlacFile.java",
+      "path": "alac-decoder/src/main/java/com/beatofthedrum/AlacFile.java",
+      "upstream_import_sha256": "a72f034739002fcb3ddcd33d988e78f2ddb7ca4133019dc818436490d9b77b91"
+    },
+    {
+      "upstream": "alac-decoder/src/main/java/com/beatofthedrum/LeadingZeros.java",
+      "path": "alac-decoder/src/main/java/com/beatofthedrum/LeadingZeros.java",
+      "upstream_import_sha256": "d309c8ad7bfd5faf3a50bc71e75295a749ea9631a4225d827695e64621fc73d4"
+    },
+    {
+      "upstream": "alac-decoder/src/main/java/org/nift4/AlacDecoder.java",
+      "path": "alac-decoder/src/main/java/org/nift4/AlacDecoder.java",
+      "upstream_import_sha256": "eabe42a0389662a9fa05963f0a77dd5256bdf5af3baef8ded6ed48a3eb435751"
+    },
+    {
+      "upstream": "alac-decoder/src/main/java/org/nift4/AlacDecoderException.java",
+      "path": "alac-decoder/src/main/java/org/nift4/AlacDecoderException.java",
+      "upstream_import_sha256": "ae1b7a0b2da1a2487bf0c0f06c4a7c3811c1e89d86442e90c42cc3fb636b4b32"
+    },
+    {
+      "upstream": "alac-decoder/src/main/java/org/nift4/AlacRenderer.java",
+      "path": "alac-decoder/src/main/java/org/nift4/AlacRenderer.java",
+      "upstream_import_sha256": "79b46b8db49514eb82bee52b03fcb09b20b358ccb1f91f739bee548e29ad0170"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/AodActivity.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/AodActivity.kt",
+      "upstream_import_sha256": "dd79939d820dcf32ffc4bc463aaf96d141a024e4d7f36f78abac5d1ad16cc021"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/LockDesignerActivity.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/LockDesignerActivity.kt",
+      "upstream_import_sha256": "ed31c3a5f165e7f08a0c9d3c13f1e4121d1770c0018b332d90b54197161bcd37"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/LockScreenActivity.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/LockScreenActivity.kt",
+      "upstream_import_sha256": "982c3bed18b682e658cdeef1842d6e0b2799a540c3ca974862b9edaee5d50e99"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/MainActivity.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/MainActivity.kt",
+      "upstream_import_sha256": "bd549683229597e902d5ea953e357020b7fab5eefa7fd851ecd50158308316dc"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/MainViewModel.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/MainViewModel.kt",
+      "upstream_import_sha256": "fdc5f837f5dc444a8e3861d2a6a0e776da9f5f9cff9189d1ccba150ebda817a8"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/OlbyineApplication.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/OlbyineApplication.kt",
+      "upstream_import_sha256": "e248511b5175d4be22933c193159425859c9bd1e3a70c46b45dcb1da0b32c918"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/TvActivity.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/TvActivity.kt",
+      "upstream_import_sha256": "4f98265edff5c4f1024ad350e19c40a568aa670e863f152515819c26a68d6e10"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/AppleMusicClient.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/AppleMusicClient.kt",
+      "upstream_import_sha256": "b6c692153f38d720043c5400ab69b1494c31c548a79d24f69da24de0148d3b30"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/ArtistAvatars.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/ArtistAvatars.kt",
+      "upstream_import_sha256": "432c398b25b04aa49ed700c1f297c01b670ed37f2afff11e30f47a80beb10e8b"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/ArtistBrandRepository.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/ArtistBrandRepository.kt",
+      "upstream_import_sha256": "05ce9f8140660c1f87146e2efca0d910ebee9375ccbb1238978fa71a44ae94d8"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/ArtworkPaletteRepository.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/ArtworkPaletteRepository.kt",
+      "upstream_import_sha256": "9db7d20b871c4107a416252ee95f98e81e26d11cdd5899081720fed33d143ad7"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/AudioTagWriter.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/AudioTagWriter.kt",
+      "upstream_import_sha256": "d8421ac3fad353983ac2edb8df255b869178979228f0c1cf303d60f84d66e9dd"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/BackupRepository.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/BackupRepository.kt",
+      "upstream_import_sha256": "6059bebda99c64f22a8ee7c2569dc1617471384a8541ab4708afe922dbc2f9fe"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/ComposerTags.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/ComposerTags.kt",
+      "upstream_import_sha256": "69801cffbab203c943b653083cd4d5cf72a47ba35d5a7e0ce3899b5cba5b56dc"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/CueSheet.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/CueSheet.kt",
+      "upstream_import_sha256": "14164aee064ac838c9822faa5d5e186aeacc25e2d2360c24f5b91656e0e8dbd5"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/DownloadNotifier.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/DownloadNotifier.kt",
+      "upstream_import_sha256": "251f98502bd4381d4558dd029fbca6af689c6e2c2da05e93950702606d6b3c52"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/DownloadRecords.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/DownloadRecords.kt",
+      "upstream_import_sha256": "03de7a97ce6d684f7e80f824ee9674775412b18844b368c8b93aff0480eda73f"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/EmbeddedLyrics.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/EmbeddedLyrics.kt",
+      "upstream_import_sha256": "af8018d5b180db89f0cb944ffad80c1f0c2b467b0ebb61cdf1cf930a54cafe02"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/KuwoClient.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/KuwoClient.kt",
+      "upstream_import_sha256": "c86f9d7764659dc9cc9db2842faf0150ee08932ee4f6ffea76783946b42bd142"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/KuwoLyrics.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/KuwoLyrics.kt",
+      "upstream_import_sha256": "fd78dd5891e5f49b325e599ab07981a8fca89b8fdbc1416cab8e7d557972a199"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/ListenTogetherController.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/ListenTogetherController.kt",
+      "upstream_import_sha256": "49f8b6b91984831c717a1ffb92da6a69f938743a1106da194201999d5361cf62"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/ListenTogetherNotifications.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/ListenTogetherNotifications.kt",
+      "upstream_import_sha256": "486cb6f93c35e3365abd2df032f6c50ad1c0121a494607aaa0f99aea4fbba877"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/ListenTogetherProtocol.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/ListenTogetherProtocol.kt",
+      "upstream_import_sha256": "a9a7d37f2eeb0a0c4b817592ffdda7bcf5faf8c32cb3df33142e1f9416dbec5a"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/LockScreenPrefs.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/LockScreenPrefs.kt",
+      "upstream_import_sha256": "9d0ffdcfa285c0bce0d6b4dd3c4b985536a28603706f723e0cc8060433133924"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/LxHttp.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/LxHttp.kt",
+      "upstream_import_sha256": "d4c67d9f64b29710e59f2c741636d82073c14c34710ce1ede641320f095217e8"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/LxPlaylistMatcher.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/LxPlaylistMatcher.kt",
+      "upstream_import_sha256": "534ee505f28145e8b9343d4258ae14979a3830395cc8ac7b4e5cc9b5259e90cc"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/LxPlaylistStore.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/LxPlaylistStore.kt",
+      "upstream_import_sha256": "913a0f4f38beb0c75559e396870935d66e3ecaa1c4b374016f8f6bc95305e454"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/LxPlaylistUpdates.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/LxPlaylistUpdates.kt",
+      "upstream_import_sha256": "9ca9b31e04e41da46ed6cebc13e5a03359e1f2de784448e086d870abdfd996a3"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/LxScriptRunner.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/LxScriptRunner.kt",
+      "upstream_import_sha256": "ebdd49714d89cb0aaaa5294e2b4b8953f30080be318b0a4c7ec203e3cb8f2cd1"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/LxScriptStore.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/LxScriptStore.kt",
+      "upstream_import_sha256": "7176f333cbef6fd194fe5c2d1e8bde6f722582f31cf7f5eb07914d1965a0975b"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/LxSongCodec.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/LxSongCodec.kt",
+      "upstream_import_sha256": "1abe6e1739369377363100b3188e24c4c65de1415c1cfa2bfa686501b89c4af1"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/LxTrackRouting.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/LxTrackRouting.kt",
+      "upstream_import_sha256": "428717a0118a2e8269293f2694fef369da38c73c02b517f76bde14d9fca89a96"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/Lyrics.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/Lyrics.kt",
+      "upstream_import_sha256": "f204dd6039669cdb82bd5da7d18f8269dca2141d6430026ad0f39a2223e9640e"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/LyricsHub.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/LyricsHub.kt",
+      "upstream_import_sha256": "3a650cfc0794d9203280a989b4d6717bf953e0db0a989ceaf99f36955a7d9353"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/MiniNotificationCodec.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/MiniNotificationCodec.kt",
+      "upstream_import_sha256": "8b7aa09bf2915f71844b2374125a489ca5f7600a88d6c2d40eef5e7c28ef5996"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/Models.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/Models.kt",
+      "upstream_import_sha256": "d39441fa3436f57f7f12de6f87e0a80a9dacda57221e0b7448a2a46f2688a10d"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/MotionArtworkRepository.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/MotionArtworkRepository.kt",
+      "upstream_import_sha256": "43c273e7f3855ae23977f1ca0e8d20dde9ed51dd6173dab9a8bfe1989fa4d8d9"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/MusicLibraryRepository.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/MusicLibraryRepository.kt",
+      "upstream_import_sha256": "eb582203e9fcf190cf04a188239ebcdfea94a1ffbfdb6a22e5a36b14129dff24"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/NavidromeClient.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/NavidromeClient.kt",
+      "upstream_import_sha256": "073c16bf159a3a5d80c4dc52494307901c8ea0577cd4a9e8f36d2c586831296a"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/NcblLog.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/NcblLog.kt",
+      "upstream_import_sha256": "e539a459208f6fa698bb24e5764eaa7a14801f4863adcafe12418a4c1b186568"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/NcmDecoder.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/NcmDecoder.kt",
+      "upstream_import_sha256": "65dca72ae07185d69b95cf9af83ebc5c1f7d03c8ed206304b30a69a602095cda"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/NeteaseAlbumArtists.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/NeteaseAlbumArtists.kt",
+      "upstream_import_sha256": "2efcb1d44ec02e5d2545828bae4e5aca55dc4e38eaa7441d94c61c6cdcb7729a"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/NeteaseAlbumLayout.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/NeteaseAlbumLayout.kt",
+      "upstream_import_sha256": "0823f79233ecae6fe2ae8e5aabdb9b1d6819cc78c18d7107935f6505e67b99ec"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/NeteaseAntiCheat.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/NeteaseAntiCheat.kt",
+      "upstream_import_sha256": "d8cf9eddfe5615e72451c7d6ea10ba72d4bc48ad78af8f4a72b2879a553ee9b2"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/NeteaseClient.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/NeteaseClient.kt",
+      "upstream_import_sha256": "29c628864f39d994268c28c1904f2b24e206060327cd141d056a450a4d01f4bd"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/NeteaseDownloader.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/NeteaseDownloader.kt",
+      "upstream_import_sha256": "b7ae978966ab5954d45d4be1bd475ca0ed163ba163f3c7bb943aea394dc13977"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/NeteaseLinks.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/NeteaseLinks.kt",
+      "upstream_import_sha256": "6b5890d78c6ef9a868e86fc1d7c84c20ee526cf45bb8083299515f5c87478eeb"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/NeteaseWikiParser.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/NeteaseWikiParser.kt",
+      "upstream_import_sha256": "e97141280f5883886d22737f3bb0084b4677e95b83dad8572b4c1744c4d04439"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/NetworkState.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/NetworkState.kt",
+      "upstream_import_sha256": "3a92b3570daabf52ca60ca6b651be6176fd1383cf992bcfbf74a7fad3db9b123"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/OnlineLyricsModels.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/OnlineLyricsModels.kt",
+      "upstream_import_sha256": "69cd50f7275499eea0b6da24c735c0a466b7d46014749ed83a79e1e20e011329"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/OnlineLyricsRepository.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/OnlineLyricsRepository.kt",
+      "upstream_import_sha256": "7debf6f3c60ce9d8506dc4450ebebb742ca437014960253489fafa563ad1c6bf"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/OnlineMetadataRepository.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/OnlineMetadataRepository.kt",
+      "upstream_import_sha256": "1334e658d0b0efa6a2eeb419daacf1b956a3fefec8767e8e59ed5c649dbd0083"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/QrcDecrypter.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/QrcDecrypter.kt",
+      "upstream_import_sha256": "5a779a31943d8d1f164ddd7c0816c8e5d98c6abedcef3020c88ed53c64c03ebf"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/SearchHistory.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/SearchHistory.kt",
+      "upstream_import_sha256": "d88abf2f54b0f55db9d3734f002cbbbceb22d24bb7ea2664830c39b5a70110c0"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/SettingsRepository.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/SettingsRepository.kt",
+      "upstream_import_sha256": "1117abc12cfe4e0a3d9c05852aa6f0ddd56a2616f78df86a7223ae46fe1f9edd"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/SongVersion.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/SongVersion.kt",
+      "upstream_import_sha256": "5542277ee05e22f2d42d5eea8e3a7cb0b716be4a43bb8862ea3759edfae2bfa5"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/SoundCloudClient.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/SoundCloudClient.kt",
+      "upstream_import_sha256": "16ad7801274cebb6a3eb2e23a9e4abd206a4967fb2fa568d55eeb83d82fe52f0"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/SpotifyRepository.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/SpotifyRepository.kt",
+      "upstream_import_sha256": "d4c2b71551c5fb22785886ed5536a86196a7c9ff8897dad7dff969713b358154"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/TagCharset.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/TagCharset.kt",
+      "upstream_import_sha256": "67c1994df68e7280afd8f84fa079583982eda7cb365fa1fcaeab4935f3c76f3d"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/UpdateChecker.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/UpdateChecker.kt",
+      "upstream_import_sha256": "13addaa1efdd0c0c80a5c287bac2c3cb98644c632770e89f8ccec1e10e503698"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/WavFormat.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/WavFormat.kt",
+      "upstream_import_sha256": "ba5bf15e18d240b31a58051e00ae4c6476ecb740d6aab13cb6e30c56d74148ac"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/WavTags.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/WavTags.kt",
+      "upstream_import_sha256": "5ce554d228787c486b020650a16e2b1e0779757add8447a80cfe2fc81d5fd8f6"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/data/WebDav.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/data/WebDav.kt",
+      "upstream_import_sha256": "77b313a92d98945c8e9dd9b9caf184050c1eb0c581ba8daa6f8e2bcdd8c79469"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/diagnostics/DiagnosticLogStore.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/diagnostics/DiagnosticLogStore.kt",
+      "upstream_import_sha256": "4fc2261e1b3b4438eba0f0c8e5ffaa588f3c7398e35c49cdd320da977d53c4f4"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/diagnostics/DiagnosticLogs.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/diagnostics/DiagnosticLogs.kt",
+      "upstream_import_sha256": "ba17c1e55e9739c18e7f94f8a1d2b3a90e8a3eee5d330ea5a06e5a6d99581c97"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/diagnostics/UsbDiagnosticRecord.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/diagnostics/UsbDiagnosticRecord.kt",
+      "upstream_import_sha256": "cd4856b324265dd3c63151044176b933aa774fcd8e506e9435fde07b596e7325"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/diagnostics/UsbDiagnosticSnapshot.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/diagnostics/UsbDiagnosticSnapshot.kt",
+      "upstream_import_sha256": "8d481eb7921b358d959c704f34e0044ef2c371820dd81bb28b4095590dfdfb2c"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/diagnostics/VerboseLog.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/diagnostics/VerboseLog.kt",
+      "upstream_import_sha256": "bd02bd4b61a25e0e1fc7a07c0f178e000e7487994131cfb3f936694e830e47fc"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/link/TvLinkController.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/link/TvLinkController.kt",
+      "upstream_import_sha256": "f9568728f1cdaf75b5af6093352805e82eda7f975003323246d58e9a61bbd916"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/link/TvLinkProtocol.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/link/TvLinkProtocol.kt",
+      "upstream_import_sha256": "e12542e6e1e304911c7386c4efc8cb09c9fd6b46b9ff32200ed2eb36f8350925"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/link/TvMediaServer.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/link/TvMediaServer.kt",
+      "upstream_import_sha256": "24532c7fb6d24b95e6151a952441b89c19670d326a6578736379be1d2447fab5"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/link/TvReceiver.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/link/TvReceiver.kt",
+      "upstream_import_sha256": "64f013571afdce15cb634a0468b81134228ab86f89391448cd1f2b732289d0c6"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/AiffSupport.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/AiffSupport.kt",
+      "upstream_import_sha256": "b6ea70e5bfe2ec62d5b47b06d571cfc66a6013149c5f81376109a7a778dfeeac"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/ApeDecoder.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/ApeDecoder.kt",
+      "upstream_import_sha256": "1e4d31f6737bfa8642977d647508b9db03f82751b0711514bcda528e668aec7a"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/AudioChain.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/AudioChain.kt",
+      "upstream_import_sha256": "704c9756134eb0f6e394e2ecffd4c600da876458d38a8c1ea74195d31e54aa95"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/AudioEffects.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/AudioEffects.kt",
+      "upstream_import_sha256": "0bedcf0edd517fde4add22bbd052398bd05011f442bbb448c27af09550f25c04"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/AudioEnergy.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/AudioEnergy.kt",
+      "upstream_import_sha256": "0c0f2dce38d06fc1dbc8d90a0c8ddb96f9df013f38bca818bb912ec237fcb351"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/DsdSupport.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/DsdSupport.kt",
+      "upstream_import_sha256": "22c1c8fbe80113e2895bcd22cbe47770200f5ee48715d22ac9f91874ea2266a1"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/EmbeddedArtworkProvider.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/EmbeddedArtworkProvider.kt",
+      "upstream_import_sha256": "7fb8c2d43a1e8db0dc72307170a030b97997926f483694ae13904edfaeaa07ab"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/EmbeddedBitmapLoader.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/EmbeddedBitmapLoader.kt",
+      "upstream_import_sha256": "884248687f32f7ae22fe97d1b97c0f27caaaf87662eb06f2e479008b4cc64a2b"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/ExternalMediaMonitor.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/ExternalMediaMonitor.kt",
+      "upstream_import_sha256": "767e6eaac537205bd32d21e8b2fdc57b0139a6a59cedf1b7b0e1eb3b5cbf032b"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/FfmpegAudio.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/FfmpegAudio.kt",
+      "upstream_import_sha256": "a81eeb9b8cf56aa7e6d4436ed1bfeb80b2d7856310b631720a802cd06f56e336"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/FloatingLyrics.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/FloatingLyrics.kt",
+      "upstream_import_sha256": "155eccebedba700455105bd65b7efcd1da0735bfa0e4386d1988a3aeb835d981"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/HiResExtractors.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/HiResExtractors.kt",
+      "upstream_import_sha256": "b0d7341210cd635abf7aa3bf220ec4befdb72a322075673ba6f2f139b56c90ac"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/HiResProbe.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/HiResProbe.kt",
+      "upstream_import_sha256": "5faf27b6d6eb337dc2a57435bfc992145ae480813784d005a0bf57b062b31d06"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/LinkAudio.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/LinkAudio.kt",
+      "upstream_import_sha256": "d15413ddecccdc0496ef28af32e4d2f84ff8cf2c30a3d5686aba5de17b418a4b"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/ListenTogetherSessionPolicy.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/ListenTogetherSessionPolicy.kt",
+      "upstream_import_sha256": "fb47310483cb41491dade3b43caff7fb6a680cef5fba5d63ff89cc42193e4b0f"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/LyricOutputs.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/LyricOutputs.kt",
+      "upstream_import_sha256": "2b6a44583d58491778e54324ac53a0aca99cf18b878f31f959a214db7fb221c6"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/LyricsWidget.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/LyricsWidget.kt",
+      "upstream_import_sha256": "43bffcffce94bd525d1cdce25d9081f6350dc1fd2e78f360b4fce50e0454820f"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/NowPlayingFormat.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/NowPlayingFormat.kt",
+      "upstream_import_sha256": "3e699dd38246319bcadecd2997cd46dd04df731af25f2a154fab687890accafe"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/PlaybackConnection.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/PlaybackConnection.kt",
+      "upstream_import_sha256": "19227174f6f32c92ba6b88eae918e8e7ffb78cae7fe994322314dbc79e2f4d0b"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/PlaybackService.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/PlaybackService.kt",
+      "upstream_import_sha256": "cb1d008422a85098ec287986af6088893067762fbb0b91e2beaa79440afa598d"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/SacdIso.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/SacdIso.kt",
+      "upstream_import_sha256": "5eb56eaa13710c3699bc6aba8e937ab7ed372d6a31559fa381c2804a64252deb"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/SleepTimerNotifier.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/SleepTimerNotifier.kt",
+      "upstream_import_sha256": "cb5edf770f9c1fa9f9225495108d281d8a9db1095ceae1dd90d2d894fc30d80d"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/TransitionController.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/TransitionController.kt",
+      "upstream_import_sha256": "3945120458f4ff6885282055d4b190d6c18013a5546f03166930353cad1a1be0"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/UsbBitPerfectAudio.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/UsbBitPerfectAudio.kt",
+      "upstream_import_sha256": "6a3b1247b3b15dc76875003e14917a59d93bc629e73728f8b89e61de21b5dd3e"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/WidgetMotion.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/WidgetMotion.kt",
+      "upstream_import_sha256": "905d9f47f4aa4f426c6493ee28f727a88a5ca8533214e96c59d9286521d7dcef"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/usb/UacDescriptors.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/usb/UacDescriptors.kt",
+      "upstream_import_sha256": "216636c42cb4c42d4b9d69d7b0f839d8ae043c6d4f2f32a7ccf63457b88737f6"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/usb/UsbAudioDriver.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/usb/UsbAudioDriver.kt",
+      "upstream_import_sha256": "14f0815cfe2aa892027c1f5e35e5e1ecbf828aec00b93c438fe30a6161949c5f"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/usb/UsbAudioNative.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/usb/UsbAudioNative.kt",
+      "upstream_import_sha256": "b83895ba7c3c3debed33979e99eacb5dca907fcfdf8a9c47450120ab6da888cf"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/usb/UsbDiagnosticControlProbe.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/usb/UsbDiagnosticControlProbe.kt",
+      "upstream_import_sha256": "cd537b30a4a9bca2f1f877bc3db806de2091a59b594ef3d76ca3bbf49d9dfc41"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/usb/UsbDirectAudioOutput.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/usb/UsbDirectAudioOutput.kt",
+      "upstream_import_sha256": "5b2cded5e3f8d529fa06f85d5d1001409f7504a15332b0f1c0c179cc137fc02e"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/playback/usb/UsbVendors.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/playback/usb/UsbVendors.kt",
+      "upstream_import_sha256": "0db8c41fa7bd1d0966c6261ef85cd911da4f605f6ec513e19c53cb782b03b7d4"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/tv/TvArtist.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/tv/TvArtist.kt",
+      "upstream_import_sha256": "438561c509dd40da9c72e612f2bb4ba08b145e3d0ae0e172ecac08796008dfd7"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/tv/TvImages.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/tv/TvImages.kt",
+      "upstream_import_sha256": "125e84938c6c94d4fe568763ff3689fa358c38ee8d5c9ae13fcf4e6a99d8ddc6"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/tv/TvLyrics.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/tv/TvLyrics.kt",
+      "upstream_import_sha256": "ac41ad9ce8fae314599c91cbf3f207508483006356b3e2ee7254fb27796fdec5"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/tv/TvPages.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/tv/TvPages.kt",
+      "upstream_import_sha256": "adaad50fa0b4b5a4e9a16f4aa33f09ff70484c2d5dc3da0c96cb2bb96071c40a"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/tv/TvPlayer.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/tv/TvPlayer.kt",
+      "upstream_import_sha256": "9dcaa13a82346c62790d611501512918e05e6c2daf0041e2c7be2b7fb96842b0"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/tv/TvPlayerPanels.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/tv/TvPlayerPanels.kt",
+      "upstream_import_sha256": "cd7032b850c423c02056dd2c9e59a5ce2f901de70042296d4c9e0af079b80d1e"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/tv/TvPrefs.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/tv/TvPrefs.kt",
+      "upstream_import_sha256": "6d29ecbdc1d3095934afb208790907ddb4f8d4749f547cb5c0a486c5ad3ebef1"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/tv/TvRoot.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/tv/TvRoot.kt",
+      "upstream_import_sha256": "6fec91e96ccb33b0a1db63ee88bc2ea710cecd28b6dac2c1548961c0f1bb3b97"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/tv/TvSettings.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/tv/TvSettings.kt",
+      "upstream_import_sha256": "d1ee3b71eb1ab082547c44094c3b781fc3e7df38d9aa8a4321b8c2e6c3950f7e"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/tv/TvStore.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/tv/TvStore.kt",
+      "upstream_import_sha256": "439c0f0bf858f7113df170fe07c0a505e8c4637ed0deea5e600d98b7cf1f8dac"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/tv/TvTheme.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/tv/TvTheme.kt",
+      "upstream_import_sha256": "1444c411f2e5fe8e925e4d29caff3069c2e529432bb2928ffa882283f6f870ed"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/AlbumGroups.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/AlbumGroups.kt",
+      "upstream_import_sha256": "6af5285bc2ee8e9c651ba4a0473494e0b9f987a4c68f2beafd5760664e28285a"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/AlbumShowcase.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/AlbumShowcase.kt",
+      "upstream_import_sha256": "201d307cfc56c0f735b6226f9d229c22cdb37765790208fa2fdbb774c3d844b2"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/AmllLyricsView.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/AmllLyricsView.kt",
+      "upstream_import_sha256": "b0a89c1ca6d07557f8ea295d6533a5eb2ba9af71f57cda2307664bfd2812876d"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/AnimeBackdrop.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/AnimeBackdrop.kt",
+      "upstream_import_sha256": "297c615ff9523ec9577452c6c3cde95b47e099e5f48dfabe739caa919b14a9a6"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/AodUi.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/AodUi.kt",
+      "upstream_import_sha256": "b79b0ce1a22abfbf55e55e1bb3ad2a013ae633969f56998b664fc41ce402bed6"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/ArtistHero.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/ArtistHero.kt",
+      "upstream_import_sha256": "0a363a7e532c014889676e233757c584d614a86aae8e657c648ed9a471b3d48a"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/ArtistSelectionDialog.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/ArtistSelectionDialog.kt",
+      "upstream_import_sha256": "15afa573fec4e6e0d852dcbf62aa45b368f60901f2ffec066bb96d2925bc8de9"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/AudioInfoUi.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/AudioInfoUi.kt",
+      "upstream_import_sha256": "e127d2dd46660a0a3c87c5ce5c200b7c636d6c98c89182018d13ac2e262afbe8"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/AveeSpectrum.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/AveeSpectrum.kt",
+      "upstream_import_sha256": "5e783872612b20bec5ae4efe5cda4dd3ffb617f429bb65d93789bf2d87dc0a74"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/Backdrop.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/Backdrop.kt",
+      "upstream_import_sha256": "a672049f8ab75dec14c0cca0176f8bdcc39d17e9516528b34f5a266077b07d90"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/BackupUi.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/BackupUi.kt",
+      "upstream_import_sha256": "d7d6b971b0ed3665fcbf2f578f578e4ee7801b540e45388420ab5fff1903a3b1"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/CollectionResumeUi.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/CollectionResumeUi.kt",
+      "upstream_import_sha256": "3b7578ea91b1a4521b5dee95b326a25f9adc7e8495250e938b63d9668b2c610e"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/Components.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/Components.kt",
+      "upstream_import_sha256": "c2b89b983b3ea4bef1dbf0f209ff1de4a7a59e68f73e3bb1f37cff816a37351f"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/ConfirmAction.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/ConfirmAction.kt",
+      "upstream_import_sha256": "d7bd6f2cb1d85fe7da064a8e8a485eb6b4008b625a04d11618930b30a5ff5f75"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/CoverPreviewOverlay.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/CoverPreviewOverlay.kt",
+      "upstream_import_sha256": "841670e43ba9f7bf164d23942535584a5ebee97beebbac63a81721e77d000667"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/CustomBackground.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/CustomBackground.kt",
+      "upstream_import_sha256": "e07fe60c3c7c044da2f6f79474df38f76cfa2915e833a5bd3928aac89228ef97"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/DesignGallery.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/DesignGallery.kt",
+      "upstream_import_sha256": "84f512c3a09a0a2959ad3cf7735e8296f35b88cc4971e95e10f50f471d5ad613"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/DesignTokens.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/DesignTokens.kt",
+      "upstream_import_sha256": "48d722a2b844f6385319dea5359b8c1398bb881f54307c610d76463dd5c32469"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/DiagnosticUi.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/DiagnosticUi.kt",
+      "upstream_import_sha256": "279148d720e4a25c1e9f5c873c659321e23de9c153fb53fe6e440df7148f7c09"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/DockReveal.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/DockReveal.kt",
+      "upstream_import_sha256": "2b38b18d515633cf39c73d9a8eee534c627f1377d3e3347ff0112d4374f17eb1"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/DownloadManagerUi.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/DownloadManagerUi.kt",
+      "upstream_import_sha256": "92fc9893ef041d9f7c548c965d611b82f52ba9b058c8351b091cb4c0d780287b"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/DragReorder.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/DragReorder.kt",
+      "upstream_import_sha256": "e56e30cef793351fda617cec901542e7ecead651c004896b04be37f5f7a55b6e"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/ElasticSlider.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/ElasticSlider.kt",
+      "upstream_import_sha256": "93f0a4462b05a966a6901c78734eae8b539a405f820537dc7408e9c40cf0041b"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/ExpressiveDesign.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/ExpressiveDesign.kt",
+      "upstream_import_sha256": "f7af6deaa55f4c1e9e15efe1b86dfa5d04b831bd0af6c489f688e277968b860b"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/FlowingBackground.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/FlowingBackground.kt",
+      "upstream_import_sha256": "b8f1ddfcca3c5b53cc204759f048823b6fee72059bb07cb32023b447996d3549"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/FolderScanUi.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/FolderScanUi.kt",
+      "upstream_import_sha256": "aba9f509570da885d7af3a44161e12adcd1026ad85349790ee80412752572453"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/GlassKit.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/GlassKit.kt",
+      "upstream_import_sha256": "10b797e65ac4ad6a4cc329a2b23428e453e9366d4d850c9277b88ad696806766"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/GlassPopup.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/GlassPopup.kt",
+      "upstream_import_sha256": "7c3f043b74eb75abe17d3cdc46bccb7b1d9c4db6a89f562998ec795ead22b1db"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/GlassSystem.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/GlassSystem.kt",
+      "upstream_import_sha256": "031a952c39cb834511c9eed77ac655cee89a63f7233cade3d42b7b842780b20c"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/GlyphData.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/GlyphData.kt",
+      "upstream_import_sha256": "f2d77cbccda89e8450c900a4990fa58f325239b8981b89a779b2267eacc06c5e"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/Glyphs.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/Glyphs.kt",
+      "upstream_import_sha256": "df6a09a91d6fa0167e2dec960b2e2e024c1a03b84506b292077b45441705fae3"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/Haptics.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/Haptics.kt",
+      "upstream_import_sha256": "7f9c154e12f5754d9d4d4446a88bdbf08634f219b84fe81d82cdd864ae2d0e5b"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/HeadphoneCard.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/HeadphoneCard.kt",
+      "upstream_import_sha256": "5141b1612676a7d3641311cafe9970642a2a75e2fb36c08d7e5f63fd7670f127"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/IconStat.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/IconStat.kt",
+      "upstream_import_sha256": "26459170c91bbf42f99d7fa27eda878ac9e6ad4c406713b8caefa2ff0dd14344"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/ImmersivePreview.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/ImmersivePreview.kt",
+      "upstream_import_sha256": "338bcfe026972d1b276a88405d8ade0a0ea3b4409e870a4b393dd6e4052a4057"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/InfoUi.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/InfoUi.kt",
+      "upstream_import_sha256": "9622e5927118ac27ba5d98ed863de32591f6c2e3acdc47cda0662c88e1318df3"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/KeyboardDismiss.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/KeyboardDismiss.kt",
+      "upstream_import_sha256": "633f6db61143b253a7b0ab1f0348110b39c2ea346c769323527b30e13ac83921"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/KuwoUi.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/KuwoUi.kt",
+      "upstream_import_sha256": "1dbeee7796039e3feeb992bde3acad65704787146ff7b6c040fa7d879bf08fb8"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/LibraryAlbumStyles.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/LibraryAlbumStyles.kt",
+      "upstream_import_sha256": "c9aee4da10f75638b33eb455d694e74762392388001f178eab2ad7c0d2597bdc"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/LibraryUi.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/LibraryUi.kt",
+      "upstream_import_sha256": "16ac06b7efefccc62a4900a05062880901d9eb58ba13ff3263db66a5c9f9a69c"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/LiquidSwitch.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/LiquidSwitch.kt",
+      "upstream_import_sha256": "8ec1d37c65a8ea8c01aff3024fe05b061d60447ae8959a311e8dd58eda105e49"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/ListenTogetherQueue.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/ListenTogetherQueue.kt",
+      "upstream_import_sha256": "85f1ae4b0d33dd158ed391d1a6322538afe08fbccd52b65d9c48fb7e1ed93a24"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/ListenTogetherUi.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/ListenTogetherUi.kt",
+      "upstream_import_sha256": "0baeea9cd584a5e906c5b78cdd9e8abb32ec7bb395e234290c8aea7634f9bd7b"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/LockDesign.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/LockDesign.kt",
+      "upstream_import_sha256": "af393f3f6e0938e527c8bcbcf68575982aba6a0d1b75ae8324feb34f1e22f556"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/LockDesignRender.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/LockDesignRender.kt",
+      "upstream_import_sha256": "7ffdef59b373828dc200160a72491b3a90b43f3899fc60306bdc0f42372f5ca4"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/LockDesigner.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/LockDesigner.kt",
+      "upstream_import_sha256": "9c09e46ddfabf1b27df241ed64dd952b3df39312c8cde0e499c8b654591c1cb5"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/LockScreenSettings.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/LockScreenSettings.kt",
+      "upstream_import_sha256": "5765d745b6abf939ce528dd4dd9df5d2981aebb85609bea7002faa111c4d0a40"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/LockScreenUi.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/LockScreenUi.kt",
+      "upstream_import_sha256": "1634107d14562942ae331e76610553f6cade0535b1d142cce8c0a6cd23e57d49"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/LxSourceUi.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/LxSourceUi.kt",
+      "upstream_import_sha256": "a6ac09a75c867ea2141063080a654fa54c56cb1a0467706069aa3e041c46f43e"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/LyricFxPanel.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/LyricFxPanel.kt",
+      "upstream_import_sha256": "98927acb55091985d22154d4afa19d5550f285ff7dd768c6aae7e22aa1a3c704"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/LyricKtLyricsView.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/LyricKtLyricsView.kt",
+      "upstream_import_sha256": "8412293d3a73f7b53899685c426b1100e366d71857a1195b62cc5676b99700a1"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/LyricSelectionSheet.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/LyricSelectionSheet.kt",
+      "upstream_import_sha256": "428e6d85263c1e11ab0696e619ce554d9de8aa26acce185553f3301999e112ef"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/LyricsUi.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/LyricsUi.kt",
+      "upstream_import_sha256": "58ec3c3de68dfd643be82f8e7adf499dfd5057e062da2f4f4620a404a19ebef1"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/Motion.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/Motion.kt",
+      "upstream_import_sha256": "b3d4706be23cafabe0b9eaa9de952d932c17f3fe36a0f42ec2161afe7cc8347c"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/MotionKit.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/MotionKit.kt",
+      "upstream_import_sha256": "446cb67345d5003793103074b6e0e4bbd537daec76718258931deb219a645d3c"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/MotionVideo.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/MotionVideo.kt",
+      "upstream_import_sha256": "0074b342aa7f2e799f2e14dc39276b42c5de0b9ba8e2daabe7e0852efce6c81f"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/MvLyrics.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/MvLyrics.kt",
+      "upstream_import_sha256": "08e38febea0b21983a2a6a5aaadca90d8ea0e4ff5e343ab37f6ef75778717db3"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/NavidromeUi.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/NavidromeUi.kt",
+      "upstream_import_sha256": "d023664d71d26e6d78879f870d87ce859ece1f1808fafba82e3cd292e9bedc38"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/NeteaseChatExtras.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/NeteaseChatExtras.kt",
+      "upstream_import_sha256": "c00ec4449c298abde432d0ffa28fc2485778712eb9c861629c4ec5ac6591c817"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/NeteaseDownloadUi.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/NeteaseDownloadUi.kt",
+      "upstream_import_sha256": "5d81d1528d9a8af9e42e5c2bfea156bbc951c6ed9c36338a78fbfa3f464c6d17"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/NeteaseExplore.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/NeteaseExplore.kt",
+      "upstream_import_sha256": "2f217863ba953f014c24115eb7641fffae196dcfe0dbc7e8cd0ae329a36b4b03"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/NeteaseExtras.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/NeteaseExtras.kt",
+      "upstream_import_sha256": "7b088cdb47ebe1191372fc54e2af53fe40de6deedd416e3176c90af8801c392f"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/NeteaseFeed.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/NeteaseFeed.kt",
+      "upstream_import_sha256": "953de1f4dbf702abdb9de310d254c0cd2cfab2a1769686f74f51b1c99d9fc689"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/NeteaseFeedExtras.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/NeteaseFeedExtras.kt",
+      "upstream_import_sha256": "6f4c7ac1668eee941eeb0db5d124e979287a6179bde0b9ebbd5bfc26587855b2"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/NeteaseMedia.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/NeteaseMedia.kt",
+      "upstream_import_sha256": "14bacee504917bcf187224ffb698c295d37a9bdaa6339bb4d08b9c7252dc19ff"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/NeteaseMinePages.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/NeteaseMinePages.kt",
+      "upstream_import_sha256": "ddb5b6cfe355f4be8025524b4b384e3448915ee8b1877204a511b2988dddac06"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/NeteasePages.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/NeteasePages.kt",
+      "upstream_import_sha256": "4cd88c663581e915312c078f58c5eb02666c97dcbb054c87337c931b8dfde368"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/NeteaseSheetListUi.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/NeteaseSheetListUi.kt",
+      "upstream_import_sha256": "eb5f2358e878dcbd59a4a85395b63885749eb3019fca21e85628cc95f00a31ae"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/NeteaseSheetUi.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/NeteaseSheetUi.kt",
+      "upstream_import_sha256": "afbd8620e70719ff70d57cba453b377376dc09e163d038c6e61223b47e8c97d4"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/NeteaseSocial.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/NeteaseSocial.kt",
+      "upstream_import_sha256": "d937687a3c69fed0d0aa4aaedeb3d4829faa9c0bcd535b914bb32f32a9713bae"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/NowPlayingUi.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/NowPlayingUi.kt",
+      "upstream_import_sha256": "009382911df74966c907929ce36e99b140544ab09fe462348d755a7a3ff576ea"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/OlbyineApp.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/OlbyineApp.kt",
+      "upstream_import_sha256": "c5f0f5f4cb4eb3879abcf7b71c61fe958c774e5b8522f0bde1a44a45c24ad8d1"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/OnlineUi.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/OnlineUi.kt",
+      "upstream_import_sha256": "7ca31ce826561e82ddc22a0af49f8dbdbd9b73e03fba67b1b792be3c14195bbf"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/PageStack.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/PageStack.kt",
+      "upstream_import_sha256": "6ac33a8b76d92a7ee0b262d23736c7fa132e38970719912d10b83c32a2ef4bac"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/PlayerFx.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/PlayerFx.kt",
+      "upstream_import_sha256": "910b8fc1d5da0f2da17158fd59d3e58b474b0c58cc7b785a34cb8dabc22bf623"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/PlayerLyricPreview.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/PlayerLyricPreview.kt",
+      "upstream_import_sha256": "59f762f70fcf7252e0bed3d302df6fac3f5482d3b7ac11049be18f837c037004"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/PlayerSheet.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/PlayerSheet.kt",
+      "upstream_import_sha256": "021cd336262442ac947e6735583acff01504d9c2ce93229b841777870d6fda46"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/PlayerTransition.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/PlayerTransition.kt",
+      "upstream_import_sha256": "8c590afceb9f43a382a27a0160aa904ef24e6316be1cc99d0e68512a61045840"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/PlaylistFilter.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/PlaylistFilter.kt",
+      "upstream_import_sha256": "5ca9292e9bdbbb0d62ae69ab86751464285c19bd20df9096b5561e62e384aef3"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/QualityUi.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/QualityUi.kt",
+      "upstream_import_sha256": "8a93a497c2ea8d1e9fde1c2ac9bdcdae911a4dfa6e57d6c94302bf2b169a5880"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/QueuePanel.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/QueuePanel.kt",
+      "upstream_import_sha256": "2a233b9fca173aa5b973fa95f909631f971746b4be8b7f5eeaf49587880e4793"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/ReactBitsKit.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/ReactBitsKit.kt",
+      "upstream_import_sha256": "885fa447601de6b5596433211071acbc370277f07ec5a7433b476cdc1949e7fe"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/ScInfoUi.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/ScInfoUi.kt",
+      "upstream_import_sha256": "1250fdbad140f7981194738786d2a008a311c99f424726ed606c2bf59410c54c"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/SettingsSearch.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/SettingsSearch.kt",
+      "upstream_import_sha256": "0c4926eb89043fc854dd72425ad58bb6cbcc27f6f806f1dc30bf936453ceb858"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/SettingsUi.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/SettingsUi.kt",
+      "upstream_import_sha256": "01f168d4f80fd363d4f4dea644d5760626282fd6ff0af7465dca491f1047a6fb"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/ShareCard.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/ShareCard.kt",
+      "upstream_import_sha256": "84e2d1b93c6df65060ea6f80f180a289b2f55e4656ec0e89ea930c63211aad81"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/SheetContentScrollConnection.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/SheetContentScrollConnection.kt",
+      "upstream_import_sha256": "3f1794e2d40aa08c1d70e49b182b6b285265b17bded07570c7e3da46a87220d4"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/SleepTimerUi.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/SleepTimerUi.kt",
+      "upstream_import_sha256": "823f49bd27d015822b394919e8b7c057e8cebadbbb1ac3d55a3bc98beae53fb8"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/SoundCloudUi.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/SoundCloudUi.kt",
+      "upstream_import_sha256": "013fb87c6badaf492dd19755968ee7d9663d4822a368369c28eece328ee4a77b"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/StyledProgress.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/StyledProgress.kt",
+      "upstream_import_sha256": "f0d2e0c5e613cd145ae9a8d99851922eac890d33c7b94069f99344ff3db1fbc0"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/TabletUi.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/TabletUi.kt",
+      "upstream_import_sha256": "a54bb14efde05adebf5990c7c66ae85e1fd684ef1cb2935ca64b2b86558946f8"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/Theme.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/Theme.kt",
+      "upstream_import_sha256": "0de975a03be65be11683d147c252cb52e9110f6b00446ee9848289dc621d7b4c"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/TileWall.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/TileWall.kt",
+      "upstream_import_sha256": "d760f7d3a5f0cff187af5185082f3b3da6c8a9b3c8ee03a9430ff557ab2d8e51"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/TvFocusRing.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/TvFocusRing.kt",
+      "upstream_import_sha256": "f73dab95e2d5eb28d2723292cdb50e1cc9e8c50584a71e1c38c884547aac02e1"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/TvLinkUi.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/TvLinkUi.kt",
+      "upstream_import_sha256": "d5a7107cd35e267d64ea05680cdc0804930802d63552344bf17b2f5914a952cd"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/UiStyles.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/UiStyles.kt",
+      "upstream_import_sha256": "e61af9fc6c021fb7a643328f2c85637b36df77f8e7731d3e4d305e03f25529d4"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/WebDavUi.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/WebDavUi.kt",
+      "upstream_import_sha256": "e0994aa7914f11776bcbf68fdb32a88fe370eab3e304f5483ee60266e549f01d"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/hanabi/HanabiAnimations.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/hanabi/HanabiAnimations.kt",
+      "upstream_import_sha256": "51a792e1831255ff84f618a8422f5fd2432f29e29fc06093db0327637e25b8bb"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/hanabi/HanabiCatalog.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/hanabi/HanabiCatalog.kt",
+      "upstream_import_sha256": "6926243161c935a869f11a30ee1e1b9cd8a5871d57cd6abd0c553a0b40f44c97"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/hanabi/HanabiCore.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/hanabi/HanabiCore.kt",
+      "upstream_import_sha256": "4c684664734f231431e2ab142c6ae22e0bba096c9b8edd54c1447d2465d14d05"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/hanabi/HanabiFireworks.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/hanabi/HanabiFireworks.kt",
+      "upstream_import_sha256": "824d0b3fc08b46310162af42cd4929b463ce64eb574dc45eda7eb254b7cf380d"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/hanabi/HanabiLayout.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/hanabi/HanabiLayout.kt",
+      "upstream_import_sha256": "bcd5cabe459e549905ae91a552d3da60247b460a29e7aae3ee597aede04e8534"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/hanabi/HanabiOrnaments.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/hanabi/HanabiOrnaments.kt",
+      "upstream_import_sha256": "698838f8825405ae4586eaeab60ce8a9b4d00fe672983e7e658c97df900a7bf2"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/hanabi/HanabiProgram.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/hanabi/HanabiProgram.kt",
+      "upstream_import_sha256": "7d28f95cf3ef80e7f2b3c259bad644cccb6361733aa9765ca928685a657b224a"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/hanabi/HanabiRender.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/hanabi/HanabiRender.kt",
+      "upstream_import_sha256": "ea8e33667f407a9d8c827cf5e370dbf57163dfd7b9db9a131b08de59525a0e27"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/hanabi/HanabiScene.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/hanabi/HanabiScene.kt",
+      "upstream_import_sha256": "975580a9055be5c0badb5a5d48f76dbe835087d1e94cffc758edf8e78f1296ef"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/hanabi/HanabiText.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/hanabi/HanabiText.kt",
+      "upstream_import_sha256": "c47253cc63d98e3a1a696504d63f83002b52fbe8fd1a013b6f42e933e806caee"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/headphone/BunnyModelView.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/headphone/BunnyModelView.kt",
+      "upstream_import_sha256": "dcf62ede42740d8f1c2886b006ddf758a250dcea4b873d551535cf8c22e9dc23"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/headphone/Cutout.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/headphone/Cutout.kt",
+      "upstream_import_sha256": "056d9206c65d922ade124fd2b6ba40deef68eefb023dce2666930705d4a59a92"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/headphone/Headphone3DView.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/headphone/Headphone3DView.kt",
+      "upstream_import_sha256": "58966e75887ae23cd7be45fdf4ea41378e06801983cd65427e32c5b30d53c8be"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/headphone/HeadphoneCatalog.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/headphone/HeadphoneCatalog.kt",
+      "upstream_import_sha256": "e3639f397e46ede53ef2e89289768fa4e838530eaa5807ffc530b72f6d50a2c6"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/headphone/HeadphoneModels.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/headphone/HeadphoneModels.kt",
+      "upstream_import_sha256": "eb2c5d2ff9b955f348732c2599eb9076c1b068e026d77ffbcf7aacd1f7436410"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/headphone/ImageSearch.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/headphone/ImageSearch.kt",
+      "upstream_import_sha256": "1d5c8fdca72acb39a4f3bc20059f203c1cb50aab7323af068d26347586ac205c"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/DioramaCamera.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/DioramaCamera.kt",
+      "upstream_import_sha256": "fa9d81c9e0eb0408d62e9d6290f1997fa233c9623b3e19f81e036684f80022af"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/DioramaParticles.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/DioramaParticles.kt",
+      "upstream_import_sha256": "e646b56f9e2fa384a827d8e6741a120153c520102eade39b24254561a199ba2a"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/DioramaPath.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/DioramaPath.kt",
+      "upstream_import_sha256": "33fd6e5b5d4b9a1c8130c20980d244255d47fe85af76d18216f4165da662d0ab"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/DioramaText.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/DioramaText.kt",
+      "upstream_import_sha256": "4e401d77a3236b64b24f37dd4796d8eacaebebba64f9bc4c60349bebbe94833e"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxBackgrounds.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxBackgrounds.kt",
+      "upstream_import_sha256": "8a15ba3339584b1874b211ff48cefa1541f0e4e1bd24af67204737791418fd19"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxCadenza.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxCadenza.kt",
+      "upstream_import_sha256": "c7349243abbe41da662e7f3a55c04d12b82063608b197ea3c3c0bfd4a6ecc3d8"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxCappella.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxCappella.kt",
+      "upstream_import_sha256": "0ac27a5bedca0591d69793f420bf7a0aebe830ece0b07ff5cc8b3c94a7aa894f"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxCladdagh.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxCladdagh.kt",
+      "upstream_import_sha256": "19152981c8964cf0b43a8d792124bdeefa58fbe8352fa1f997ab06a47ae2b0ca"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxClassic.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxClassic.kt",
+      "upstream_import_sha256": "acd961d005d68c2712d262e43b1eb9a82487ac2c3424a4bc7bcb7800118853ac"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxContract.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxContract.kt",
+      "upstream_import_sha256": "25b49d09ffd977e3374accd27ce69e9055ee0d2938669bba4705ca859f21c89b"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxDiorama.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxDiorama.kt",
+      "upstream_import_sha256": "a194ef4bf5b67664af3c1e9a8b0a12d859b615e12ccbc53cb97ecf9f169af8b0"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxFume.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxFume.kt",
+      "upstream_import_sha256": "ae02b7eb5565b06e37b5766bb3138a8cac647e28c7572b44835236d569b09aee"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxGl.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxGl.kt",
+      "upstream_import_sha256": "f43a2d0b640ef9876412898de84f67ce07dbf43974928f2f42fe90959f3c9eb8"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxGlowWord.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxGlowWord.kt",
+      "upstream_import_sha256": "f31be38bc0bf2e6443cd76980a267f6482d8b2e829a23408cfffb095d6f0c43e"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxGlyphs.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxGlyphs.kt",
+      "upstream_import_sha256": "cd3e9c561446ae6e4351a5f1cac4d05045127f511ff2806ed87ca664af32daad"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxHanabi.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxHanabi.kt",
+      "upstream_import_sha256": "894718f4ef4d73bd3b165f3f2d8f50567ba9e44fa388cc908dd0993a2e546135"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxHost.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxHost.kt",
+      "upstream_import_sha256": "62259540dae456dc1410946f8731bf6e14421b7eb6fdef3e186cf7cf0aea83d1"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxLumiere.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxLumiere.kt",
+      "upstream_import_sha256": "f66ed079e57fae7f65046a4943ba6e7fa83e1f4c70a3c3507377703f37487cc0"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxMachi.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxMachi.kt",
+      "upstream_import_sha256": "b1a074c6548de1b3cfbeff577958d1f42e67703861a7c54fd2bead21942c161b"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxMetaphor.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxMetaphor.kt",
+      "upstream_import_sha256": "41aae66c86cea65a41fa0a81848d1f074b31bc899e645616964f669e4751adbc"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxMonet.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxMonet.kt",
+      "upstream_import_sha256": "d47e4bbf40f4f619c250f6bc08cbc77b3ca88d8b3b5f40e96a9b10db2dada4dd"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxNebbia.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxNebbia.kt",
+      "upstream_import_sha256": "1ffe46dbb54f487185cc54c743a38654367bba9200224133946db148bac8f658"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxNomand.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxNomand.kt",
+      "upstream_import_sha256": "920b27dc5d94c562380cca6c7cfa0e44ee429a6b470959ede1aec984e84e432d"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxPartita.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxPartita.kt",
+      "upstream_import_sha256": "d3d1b70e7a70e19ddc5b8d71879ec77f13b71cf80759bb12c2eef4c23966693a"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxPendolo.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxPendolo.kt",
+      "upstream_import_sha256": "e1a36a84c7ebecf0c28d4e1569d85e27013d74ad02b74e3cd70878c50109df8d"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxPreview.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxPreview.kt",
+      "upstream_import_sha256": "7cd289620e0335d512319687a0fc13dd72cff75407a41ca951e5e618177d3c4b"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxRegistry.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxRegistry.kt",
+      "upstream_import_sha256": "5f23b4e8ad2d7e487402a4907eb657cfe6c46d97a7912d8a28d964d6ba9682f5"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxSettings.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxSettings.kt",
+      "upstream_import_sha256": "8430542e68cf7ee572091e2b3627475cc3a99a43987f084a7a182045128ebcb2"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxShared.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxShared.kt",
+      "upstream_import_sha256": "50ffd1a1423c90bf0b644f15fdc044fac6397586d5e426c5a81d5f48255c0eaf"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxSonnet.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxSonnet.kt",
+      "upstream_import_sha256": "ba8a3592058fa0e81814957b246bfb844d6f1b34112ec15680518b3cd0a4a5c5"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxSora.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxSora.kt",
+      "upstream_import_sha256": "5ccd34091612474ef6d23401e796abc6b2cafba88e654e80b4bd7974830900af"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxStill.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxStill.kt",
+      "upstream_import_sha256": "12862b00c3070a87eded33a74ff8b8970e0d9b23e1560ae04b788a372fb1d5f3"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxSubtitle.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxSubtitle.kt",
+      "upstream_import_sha256": "f4bfe583c9fc5a475a80f3b0e9b618def85f5b99c2fb2a7a44634cbac2817530"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxTempera.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxTempera.kt",
+      "upstream_import_sha256": "35e59ac20ce2f058ec5133d1c0825adb97de52941d7344839043b34ead497ffb"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxTilt.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxTilt.kt",
+      "upstream_import_sha256": "417d2bd7e65861b1dc51637a497f24494d32d73ba1c2e3b8acc4981f331e4c7e"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxVk.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/FxVk.kt",
+      "upstream_import_sha256": "4aec20555772d6339d5bd0de1926f828bd7e3035579d0befa002b91990b0bfb5"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/Gx.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/Gx.kt",
+      "upstream_import_sha256": "7eefecba542ccb563a80f54babf3f9ba552d3998cf383e8f2c00fa795db8508e"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/GxShader.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/GxShader.kt",
+      "upstream_import_sha256": "c5c9921cd22f86e0417e205c12dfd072e7ab8a905e7a492569660cfceec12dca"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/GxVk.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/GxVk.kt",
+      "upstream_import_sha256": "646ac2ac42af241373936f6be8bb0fa53b0fab369ebb74fc0325cde7e42089d1"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/LumiereArt.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/LumiereArt.kt",
+      "upstream_import_sha256": "c4c8620e779b2b834074ec47bd2e8414a0d20e6f7d29a0ba77978b9311c29b4f"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/LumiereExtras.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/LumiereExtras.kt",
+      "upstream_import_sha256": "b5236aa09e373112a3a4b126f2bb9f8d2ea0996dd2efdc53941b01ab42821730"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/LumiereGlsl.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/LumiereGlsl.kt",
+      "upstream_import_sha256": "c2f72bd069c2a4fb2313e99e594802a864d3e9200fe077ff52cff4239d47777d"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/LumiereLayers.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/LumiereLayers.kt",
+      "upstream_import_sha256": "2878095568adc6a15a5a79a844c4dfc77ccedf6ce94d1a757e74f0e3c58193fe"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/LumiereLayout.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/LumiereLayout.kt",
+      "upstream_import_sha256": "44752dd9e22fc940bd541c20a18fad13fba33189f75c770f09917ae8d0a03c74"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/LumiereLight.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/LumiereLight.kt",
+      "upstream_import_sha256": "4bf72674a02177dbd86d7ad3abe34722b597c0f14eb0610c99cee93f14ca08c3"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/LumiereProgram.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/LumiereProgram.kt",
+      "upstream_import_sha256": "7372a65f63592054a474e27f688400d70d38fcedb50496d28f8c7effc55c13cf"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/LumiereQuads.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/LumiereQuads.kt",
+      "upstream_import_sha256": "177ab267e27a1920d3e4165adb855f29a8002b4cc60d00c3d2b90e6d81cada16"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/LumiereRigs.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/LumiereRigs.kt",
+      "upstream_import_sha256": "c12db2c712f2fb0ced8d98dfb800fd2f91f567ab46589c6330191dddf4a4d37b"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/LumiereRigsA.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/LumiereRigsA.kt",
+      "upstream_import_sha256": "14149bb34a7247262cf5c0053765404389fdb7adc7a7067649f1d4e0dfb28a53"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/LumiereRigsB.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/LumiereRigsB.kt",
+      "upstream_import_sha256": "f830cf73da8ad44fb3a9459cec080af99bdd2f51bb9ef842addca35af756c3d9"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/LumiereWindow.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/LumiereWindow.kt",
+      "upstream_import_sha256": "167857fa01d54ec1c75fe1a916e98b87ff4eeb425428e724172f97a4dcfd0804"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/MachiActors.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/MachiActors.kt",
+      "upstream_import_sha256": "13f52b53a2dc4778a7aee577ba287e1d35ce9227de622372020eee82997c1a52"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/MachiAsr.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/MachiAsr.kt",
+      "upstream_import_sha256": "4f549dfbea17df77779b43d1b112f9317f05ce3b323afe07e33ac0327d071b2e"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/MachiCore.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/MachiCore.kt",
+      "upstream_import_sha256": "0bb7b24b2728b5604a984e67ef69aeaf0417735c4113cdcf17825f6a3f0b6571"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/MachiGlsl.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/MachiGlsl.kt",
+      "upstream_import_sha256": "aeb223e032e1ad32f8ead965521105e2b466ef52cbfe5abb0bc728460d55736c"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/MachiKonbini.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/MachiKonbini.kt",
+      "upstream_import_sha256": "b279a18d7232a5c305ae2f13f4a2dcbb6950a889b39728460ada3fddcadd1664"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/MachiKowloon.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/MachiKowloon.kt",
+      "upstream_import_sha256": "4478758091510737d261fe546b46d75fcc762fc3dc2dbacfff42b5575451c72f"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/MachiKowloonScene.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/MachiKowloonScene.kt",
+      "upstream_import_sha256": "8f690c29b7f574afce89b3385196e306a7e4404e6e8349e6c22a8874148d7a78"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/MachiMesh.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/MachiMesh.kt",
+      "upstream_import_sha256": "5b0127e72d5b606bbc1737b30399649e3214e5929e0caf30d70181497d51b80a"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/MachiPost.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/MachiPost.kt",
+      "upstream_import_sha256": "2c2b719fc50c3dc3ce57758fc5d490a22a388d6527338d84c137a5f60d60af9c"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/MachiScene.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/MachiScene.kt",
+      "upstream_import_sha256": "3b078002f477013e7a9469d078272bd700b3081b227520b8598551ad3d53992e"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/MachiSigns.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/MachiSigns.kt",
+      "upstream_import_sha256": "6d725bbf18150f02240d76f928a918c91b12983477cf2b6e670ab628b9714dc7"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/MachiStation.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/MachiStation.kt",
+      "upstream_import_sha256": "7e044024a261d607d3c0796513840417f8e1652b12cd8fbbe7c4de83ae1f72c4"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/MetaphorFigures.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/MetaphorFigures.kt",
+      "upstream_import_sha256": "ad776328c1bff4f1fa4036ba45c6d56afd703096748fb012c7ea27be27608821"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/MetaphorPlan.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/MetaphorPlan.kt",
+      "upstream_import_sha256": "e4e4ad80b527a266f171a234cb8ea7bc3cd088993f85cf81f6db32f4e39de2dc"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/NebbiaAquarium.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/NebbiaAquarium.kt",
+      "upstream_import_sha256": "da1469238e116a3e78b00b671a31447729206b047f554e9d54eae362be371fde"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/NebbiaCore.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/NebbiaCore.kt",
+      "upstream_import_sha256": "21e1f7000c60d0811ba5a8bd3882286b554bb23f46941747c094208063220057"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/NebbiaDew.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/NebbiaDew.kt",
+      "upstream_import_sha256": "e2bb26e758c10881d8d8f1afe6c2ece21a55472bde5aa3f2e67e16f5a8f5e96e"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/NebbiaDrops.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/NebbiaDrops.kt",
+      "upstream_import_sha256": "21c2b9e20d54e4bc9162a0e38052daa0366b330dcb967e95cbcc0a97d4dd7aca"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/NebbiaGlsl.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/NebbiaGlsl.kt",
+      "upstream_import_sha256": "247e0fc895bae7cc802ae10d60cf8ab1427b725b24e02e24f9663d0fb10bfd48"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/NebbiaGlyphs.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/NebbiaGlyphs.kt",
+      "upstream_import_sha256": "1ee2291993dd60923382b9f0eed0a4bfb84875459fb5ac4423532fa57e4158fe"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/NebbiaIcons.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/NebbiaIcons.kt",
+      "upstream_import_sha256": "64357c1d4e5055587a3f3c49912fa05d019c12736e1d47dba20344bf21c535da"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/NebbiaInk.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/NebbiaInk.kt",
+      "upstream_import_sha256": "ef221a3011c791ec463932952554e376ea459413198c4d192e6c27080e5a8f86"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/NebbiaLayout.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/NebbiaLayout.kt",
+      "upstream_import_sha256": "e055923cde98864447bbacf71c2168c23183c9af14cb399b457e5d3027b944da"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/NebbiaRain.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/NebbiaRain.kt",
+      "upstream_import_sha256": "0f17cb96a066b0ddc5a148c589b39e0f5596345493f12380543281370ce4038b"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/NebbiaScene.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/NebbiaScene.kt",
+      "upstream_import_sha256": "9812b9555d56a385eff1c664aa1cb929d2440b059786bdd7585ccd26eb54a018"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/NebbiaSnow.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/NebbiaSnow.kt",
+      "upstream_import_sha256": "f3f704ddd2c7b7868b27e13de5b3da6a18f30e3a2f257f5f1180bf4cd8131091"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/SonnetDecor.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/SonnetDecor.kt",
+      "upstream_import_sha256": "49327a04696322bce524608850b7cd35865f09271cf881379be4891388155351"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/SonnetGraphics.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/SonnetGraphics.kt",
+      "upstream_import_sha256": "28356d52e6325110df73ca8ecd7e5171ca4459e8ff3f9df313d982c06aad73b7"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/SonnetLayout.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/SonnetLayout.kt",
+      "upstream_import_sha256": "28a0b1e2b31e27173f46b8739c523d2db16b5bfbc0ddfe09e5af1de39b2bfc7a"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/SonnetMg.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/SonnetMg.kt",
+      "upstream_import_sha256": "96f22626a4a97797ede5d64ca248810a06a59f3a5a0cb10f117ed241108d14e3"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/SonnetMgCelestial.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/SonnetMgCelestial.kt",
+      "upstream_import_sha256": "3a2f2bbb6d1f1512c5e9c5f1b8666f81c245d8f13b9b7e1d70981a26a9315845"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/SonnetMgExtended.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/SonnetMgExtended.kt",
+      "upstream_import_sha256": "86fc13407acd238abd3d9328790eef635202ffedb316a92886169b0e35b37837"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/SonnetMgThemed.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/SonnetMgThemed.kt",
+      "upstream_import_sha256": "833c0148d0093e5632dcaac21799c7dd08ac7acc0c822fce03489a9d1f458521"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/SonnetPost.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/SonnetPost.kt",
+      "upstream_import_sha256": "807351d0d966130b3e2435979e2d7b2b8f370a18b50f8435f5b55107da5ff486"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/SonnetProgram.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/SonnetProgram.kt",
+      "upstream_import_sha256": "e7bfea34241bd46ce10969cb587467f9bac8bf38c4665991d7d90551683a9e0b"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/TemperaCompA.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/TemperaCompA.kt",
+      "upstream_import_sha256": "806f327147102577b511bc6c43928decfcdfc5c661cb8b9c45befe6786db21bb"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/TemperaCompB.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/TemperaCompB.kt",
+      "upstream_import_sha256": "67319b03fae72d330599cc6932a5d08c402561cef40498c8266ed9142a005f21"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/TemperaCompC.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/TemperaCompC.kt",
+      "upstream_import_sha256": "280389da4bcd676a0a63ab5e79ad9af58b680703694bc02769883fd5bfa99eac"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/TemperaCompD.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/TemperaCompD.kt",
+      "upstream_import_sha256": "5ad2cdbcbd0e159798f9d12e81f8607b23725daa706d4a6a7290546f102b389d"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/TemperaCompE.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/TemperaCompE.kt",
+      "upstream_import_sha256": "b9549ff72d9a72d60e473fec0e520e81e66033e4aedb15ead24193a13c0ac7e1"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/TemperaCompF.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/TemperaCompF.kt",
+      "upstream_import_sha256": "a7def4e88b7d6a04c69cda409d844f60860777bbb32b977d1eb6fa2bbabe81ab"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/TemperaCompG.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/TemperaCompG.kt",
+      "upstream_import_sha256": "d35d79f8331f5dca90f7b437976ebc7ee572eaf1868b1fa8fbfaf4e6a232b700"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/TemperaCompositions.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/TemperaCompositions.kt",
+      "upstream_import_sha256": "95c005b049e60bde789507f20c86d8b254c782d33815ae454c2fe579123c467d"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/TemperaExtras.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/TemperaExtras.kt",
+      "upstream_import_sha256": "793d342fe3ce09dc6c51f0c6dbb8d347822388f23f8eb1bd9a3ef5adb2f90ff6"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/TemperaLayout.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/TemperaLayout.kt",
+      "upstream_import_sha256": "ad9df329e874e1ce67cf096c15c9444a369ee2cbd96e8c6fd4628c5e612e89b0"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/TemperaNodes.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/TemperaNodes.kt",
+      "upstream_import_sha256": "3d716dc077a8bdf7fe20c4e0626ea550db355e650edfc70e392de7bb22c88093"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/TemperaPalette.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/TemperaPalette.kt",
+      "upstream_import_sha256": "52200264e0cd380efa6b02dda0629c81fa37380357c31c0f72ec3ad9a92934bc"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/TemperaProfiles.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/TemperaProfiles.kt",
+      "upstream_import_sha256": "4fa6384c8552c8697436270e472899b96739faa0b677cac7977c35086c1147d8"
+    },
+    {
+      "upstream": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/TemperaProgram.kt",
+      "path": "app/src/main/kotlin/com/olbyine/music/ui/lyricfx/TemperaProgram.kt",
+      "upstream_import_sha256": "7e5cbc6ee2b3fdb8d0e37b8f7ae579c6abfad5f0c5c0e337657cfea27d97dd49"
+    },
+    {
+      "upstream": "third_party/LyricKt/LICENSE",
+      "path": "third_party/LyricKt/LICENSE",
+      "upstream_import_sha256": "36b91fbcfdd677f4aa80e89666521fa132c6b25c225789b18f5ca57aad0385f5"
+    },
+    {
+      "upstream": "third_party/LyricKt/THIRD_PARTY_NOTICES.md",
+      "path": "third_party/LyricKt/THIRD_PARTY_NOTICES.md",
+      "upstream_import_sha256": "73c062852ad64f055363c784fdcea826f7d9e58e36670d9d4e5ee4342eab02c1"
+    },
+    {
+      "upstream": "third_party/LyricKt/UPSTREAM.txt",
+      "path": "third_party/LyricKt/UPSTREAM.txt",
+      "upstream_import_sha256": "6591a09ad90e2fc96e92dfeecef51231389a756498ce7a8c0cff564c20616794"
+    },
+    {
+      "upstream": "third_party/LyricKt/licenses/Apache-2.0.txt",
+      "path": "third_party/LyricKt/licenses/Apache-2.0.txt",
+      "upstream_import_sha256": "49bbe9114e49214df2ccc324cb3ac8d1d1aa1c3a0947f94c286765e86647b32e"
+    },
+    {
+      "upstream": "third_party/LyricKt/lyrics/README.md",
+      "path": "lyrickt/README.md",
+      "upstream_import_sha256": "1543da8001a3be2b902ab998392823a5fc980d57e37239800e0fa5d1b649c9d9"
+    },
+    {
+      "upstream": "third_party/LyricKt/lyrics/README_EN.md",
+      "path": "lyrickt/README_EN.md",
+      "upstream_import_sha256": "e924d212ce168041a53e5a36642324878c4a23c439b41b3f7b091352064c26f3"
+    },
+    {
+      "upstream": "third_party/LyricKt/lyrics/build.gradle.kts",
+      "path": "lyrickt/build.gradle.kts",
+      "upstream_import_sha256": "27ecd759aaf2ee9b671f318b7b3e719d26785d294b36476e6e84e73d4261bd45"
+    },
+    {
+      "upstream": "third_party/LyricKt/lyrics/src/main/AndroidManifest.xml",
+      "path": "lyrickt/src/main/AndroidManifest.xml",
+      "upstream_import_sha256": "faaba9392e4f5baf2dfc419b7598c06068afc4cf53f57dee439078abd607da41"
+    },
+    {
+      "upstream": "third_party/LyricKt/lyrics/src/main/java/io/github/zennmn/lyrickt/AmllWordMotion.kt",
+      "path": "lyrickt/src/main/java/io/github/zennmn/lyrickt/AmllWordMotion.kt",
+      "upstream_import_sha256": "1e9f91ec6fcce9bfb0d2e0b23992998311f8c225daf4f185084f48be23971945"
+    },
+    {
+      "upstream": "third_party/LyricKt/lyrics/src/main/java/io/github/zennmn/lyrickt/InterludeDotsMotion.kt",
+      "path": "lyrickt/src/main/java/io/github/zennmn/lyrickt/InterludeDotsMotion.kt",
+      "upstream_import_sha256": "1542c55df18324b07dd5f8ad85a4579ce082274f583d9b0c033dc1c0661965f0"
+    },
+    {
+      "upstream": "third_party/LyricKt/lyrics/src/main/java/io/github/zennmn/lyrickt/LyricGlyphInk.kt",
+      "path": "lyrickt/src/main/java/io/github/zennmn/lyrickt/LyricGlyphInk.kt",
+      "upstream_import_sha256": "0536e7d156d5cfdf362bb610e89964520792453cdada58b0327a09045f41921f"
+    },
+    {
+      "upstream": "third_party/LyricKt/lyrics/src/main/java/io/github/zennmn/lyrickt/LyricInkTheme.kt",
+      "path": "lyrickt/src/main/java/io/github/zennmn/lyrickt/LyricInkTheme.kt",
+      "upstream_import_sha256": "87d0780fd0ab2d7a485f4f1a024485f276908ac104acb81cb700297c132e5c88"
+    },
+    {
+      "upstream": "third_party/LyricKt/lyrics/src/main/java/io/github/zennmn/lyrickt/LyricInkView.kt",
+      "path": "lyrickt/src/main/java/io/github/zennmn/lyrickt/LyricInkView.kt",
+      "upstream_import_sha256": "b02511792c696ffaf5877c66abdf9a74067d5beacf80b0310e19f87dc7373d0f"
+    },
+    {
+      "upstream": "third_party/LyricKt/lyrics/src/main/java/io/github/zennmn/lyrickt/LyricInterludeView.kt",
+      "path": "lyrickt/src/main/java/io/github/zennmn/lyrickt/LyricInterludeView.kt",
+      "upstream_import_sha256": "70cc8d1704d5ed52cfe491ec9fc219d398b5ae990dd49446d24964150e348d55"
+    },
+    {
+      "upstream": "third_party/LyricKt/lyrics/src/main/java/io/github/zennmn/lyrickt/LyricLineBreaks.kt",
+      "path": "lyrickt/src/main/java/io/github/zennmn/lyrickt/LyricLineBreaks.kt",
+      "upstream_import_sha256": "270d4a30c0cc6a5a0bd09da6e35ab8ee6236c10c2c5c24c685613e6628a89bb8"
+    },
+    {
+      "upstream": "third_party/LyricKt/lyrics/src/main/java/io/github/zennmn/lyrickt/LyricMotion.kt",
+      "path": "lyrickt/src/main/java/io/github/zennmn/lyrickt/LyricMotion.kt",
+      "upstream_import_sha256": "05598f2df531231c802df3e20361fbde53118f3bbd7036edfacd9c95baee5bf6"
+    },
+    {
+      "upstream": "third_party/LyricKt/lyrics/src/main/java/io/github/zennmn/lyrickt/LyricPlaybackClock.kt",
+      "path": "lyrickt/src/main/java/io/github/zennmn/lyrickt/LyricPlaybackClock.kt",
+      "upstream_import_sha256": "bf75df77730a17546ddee5d616880660aa54b9be6cd5bc89e9cb9235486fa9a5"
+    },
+    {
+      "upstream": "third_party/LyricKt/lyrics/src/main/java/io/github/zennmn/lyrickt/LyricSong.kt",
+      "path": "lyrickt/src/main/java/io/github/zennmn/lyrickt/LyricSong.kt",
+      "upstream_import_sha256": "c0f5571e983b385ee0e28ae644287fa445407a109c5a77fef5f5ce506ec15201"
+    },
+    {
+      "upstream": "third_party/LyricKt/lyrics/src/main/java/io/github/zennmn/lyrickt/LyricSpring.kt",
+      "path": "lyrickt/src/main/java/io/github/zennmn/lyrickt/LyricSpring.kt",
+      "upstream_import_sha256": "829d845d0c26e5a8af1525508c4f08db935048c1be4ed880c88f3bdf5472c276"
+    },
+    {
+      "upstream": "third_party/LyricKt/lyrics/src/main/java/io/github/zennmn/lyrickt/LyricSweep.kt",
+      "path": "lyrickt/src/main/java/io/github/zennmn/lyrickt/LyricSweep.kt",
+      "upstream_import_sha256": "38cb7dd4f053827c573e86a46fd703ee97ba623b6b3005fe1f04561c59feaf05"
+    },
+    {
+      "upstream": "third_party/LyricKt/lyrics/src/main/java/io/github/zennmn/lyrickt/LyricTextAutospace.kt",
+      "path": "lyrickt/src/main/java/io/github/zennmn/lyrickt/LyricTextAutospace.kt",
+      "upstream_import_sha256": "36550ec4d5c8059f7cac0a454a52f85f45becda2e384d94e1314cbc05936e3e4"
+    },
+    {
+      "upstream": "third_party/LyricKt/lyrics/src/main/java/io/github/zennmn/lyrickt/LyricTimeline.kt",
+      "path": "lyrickt/src/main/java/io/github/zennmn/lyrickt/LyricTimeline.kt",
+      "upstream_import_sha256": "1cbc805f32319d6e475227ccccdf34c67e4ce0f38d7caa73c3c84dc7316a4803"
+    },
+    {
+      "upstream": "third_party/LyricKt/lyrics/src/main/java/io/github/zennmn/lyrickt/LyricTypography.kt",
+      "path": "lyrickt/src/main/java/io/github/zennmn/lyrickt/LyricTypography.kt",
+      "upstream_import_sha256": "14f1d3181ad7d8a26f56383e0e779901569ac5091b9851b7fc86440236d1cb7c"
+    },
+    {
+      "upstream": "third_party/LyricKt/lyrics/src/main/java/io/github/zennmn/lyrickt/LyricVoiceAlignment.kt",
+      "path": "lyrickt/src/main/java/io/github/zennmn/lyrickt/LyricVoiceAlignment.kt",
+      "upstream_import_sha256": "2d3a6326fafb39b6809b83e16ce5324a5085505c896f40233c034a1c9b16e9d6"
+    },
+    {
+      "upstream": "third_party/LyricKt/lyrics/src/main/java/io/github/zennmn/lyrickt/NativeLyricsView.kt",
+      "path": "lyrickt/src/main/java/io/github/zennmn/lyrickt/NativeLyricsView.kt",
+      "upstream_import_sha256": "df5bec6cc9f2718edf67a742313e9a2d9f0357f54e9ab1614f84a74d08deb843"
+    },
+    {
+      "upstream": "third_party/LyricKt/lyrics/src/main/java/io/github/zennmn/lyrickt/NativeTtmlParser.kt",
+      "path": "lyrickt/src/main/java/io/github/zennmn/lyrickt/NativeTtmlParser.kt",
+      "upstream_import_sha256": "284127f57211ecb182ce3a7bf0b0d0b1b0fc4a4c3e9c3e4b62a88e7d731e9464"
+    },
+    {
+      "upstream": "third_party/LyricKt/lyrics/src/main/java/io/github/zennmn/lyrickt/ParsedLyric.kt",
+      "path": "lyrickt/src/main/java/io/github/zennmn/lyrickt/ParsedLyric.kt",
+      "upstream_import_sha256": "38d2f25eb5bd8f5b14d62662d8908f54e4a231fa909c6ca2b47ebebcd17bc0d7"
+    },
+    {
+      "upstream": "third_party/LyricKt/lyrics/src/main/java/io/github/zennmn/lyrickt/QrcAnnotationParser.kt",
+      "path": "lyrickt/src/main/java/io/github/zennmn/lyrickt/QrcAnnotationParser.kt",
+      "upstream_import_sha256": "05e56319bc9d9fc20a404fe33be2cac57ee1dcada8361a9af7ced97af3d06efa"
+    },
+    {
+      "upstream": "app/src/native/assets/amll/assets/index-BnxIFix1.js",
+      "path": "app/src/main/assets/amll/assets/index-BnxIFix1.js",
+      "upstream_import_sha256": "c0c1f57179f25dd96fc60779986aca3496ce256c4d2f1e4d10ca194ec8825e32"
+    },
+    {
+      "upstream": "app/src/native/assets/amll/assets/index-DwxYHHkT.css",
+      "path": "app/src/main/assets/amll/assets/index-DwxYHHkT.css",
+      "upstream_import_sha256": "737f95f410ed3f7b71e7cd6a09437ec6771aaf3e78f996fcbd3633527a1fb9dc"
+    },
+    {
+      "upstream": "app/src/native/assets/amll/index.html",
+      "path": "app/src/main/assets/amll/index.html",
+      "upstream_import_sha256": "a7de728694bc30397a86e9e1556dfd077c6977ef75809955a6cefc02c8a6c269"
+    },
+    {
+      "upstream": "app/src/native/assets/cappella/README.md",
+      "path": "app/src/main/assets/cappella/README.md",
+      "upstream_import_sha256": "9cf4518c56f5f5f12eb97e4bc87a02a3c2a8a9a305c01c68c69e1dc173ad3c68"
+    },
+    {
+      "upstream": "app/src/native/assets/cappella/avatar/avatar10.jpg",
+      "path": "app/src/main/assets/cappella/avatar/avatar10.jpg",
+      "upstream_import_sha256": "3689f9f86a0c30eb424a033900bd710ab43e1a2fcd1571def6fda28463d0a17b"
+    },
+    {
+      "upstream": "app/src/native/assets/cappella/avatar/avatar11.jpg",
+      "path": "app/src/main/assets/cappella/avatar/avatar11.jpg",
+      "upstream_import_sha256": "bd19c218b2dbf2f7be0096873fd64d309c44d17238c38283dbd71c51f7ac73af"
+    },
+    {
+      "upstream": "app/src/native/assets/cappella/avatar/avatar12.jpg",
+      "path": "app/src/main/assets/cappella/avatar/avatar12.jpg",
+      "upstream_import_sha256": "290d065e59c7eecfc4ad2e6d38addb7f80637e2e01c9315769e81e22ef1e1760"
+    },
+    {
+      "upstream": "app/src/native/assets/cappella/avatar/avatar13.jpg",
+      "path": "app/src/main/assets/cappella/avatar/avatar13.jpg",
+      "upstream_import_sha256": "ebbbbf4ed6d3c0b51c6ab18c6eb993bc08d9dce36ca367a4f6487a91f7413fc3"
+    },
+    {
+      "upstream": "app/src/native/assets/cappella/avatar/avatar14.jpg",
+      "path": "app/src/main/assets/cappella/avatar/avatar14.jpg",
+      "upstream_import_sha256": "78603c108fe396aee48fbe4312af9e734c787f814c07affc8583151e9f46d0df"
+    },
+    {
+      "upstream": "app/src/native/assets/cappella/avatar/avatar15.jpg",
+      "path": "app/src/main/assets/cappella/avatar/avatar15.jpg",
+      "upstream_import_sha256": "0dee5243f2594fb78a48c038a7b3a4aa8fa11730f9e9a2a63a6cca89e2efb6c9"
+    },
+    {
+      "upstream": "app/src/native/assets/cappella/avatar/avatar16.jpg",
+      "path": "app/src/main/assets/cappella/avatar/avatar16.jpg",
+      "upstream_import_sha256": "8005733555330a455ff87fc1e7e65db02cf0b3443ead870f730f03af61c0aad9"
+    },
+    {
+      "upstream": "app/src/native/assets/cappella/avatar/avatar17.jpg",
+      "path": "app/src/main/assets/cappella/avatar/avatar17.jpg",
+      "upstream_import_sha256": "5aa5edfffa8d3c12e4772500dca1f5146ab75289ee092f813d622ef103ce1d58"
+    },
+    {
+      "upstream": "app/src/native/assets/cappella/avatar/avatar2.jpg",
+      "path": "app/src/main/assets/cappella/avatar/avatar2.jpg",
+      "upstream_import_sha256": "aa0b2701e2a0952266e72b0ee04fffe3f2e2a912c5fd4b6649356db551d41a8d"
+    },
+    {
+      "upstream": "app/src/native/assets/cappella/avatar/avatar3.jpg",
+      "path": "app/src/main/assets/cappella/avatar/avatar3.jpg",
+      "upstream_import_sha256": "7c77444f613067374054abcbf1bb369eb44ee7118ae6f137ba9194c3f18662ab"
+    },
+    {
+      "upstream": "app/src/native/assets/cappella/avatar/avatar4.jpg",
+      "path": "app/src/main/assets/cappella/avatar/avatar4.jpg",
+      "upstream_import_sha256": "259426fc236437123a5aaf6036fbd9e0ce264d9b8621f506d5e1a736b9f2383e"
+    },
+    {
+      "upstream": "app/src/native/assets/cappella/avatar/avatar5.jpg",
+      "path": "app/src/main/assets/cappella/avatar/avatar5.jpg",
+      "upstream_import_sha256": "feb7e9579d91337959ba1cdd964fb16687365b0da8bf0251e90889ac49bb88e7"
+    },
+    {
+      "upstream": "app/src/native/assets/cappella/avatar/avatar6.jpg",
+      "path": "app/src/main/assets/cappella/avatar/avatar6.jpg",
+      "upstream_import_sha256": "ee2196e48fc42a85dd2c56d3bb4eccccc747d4f2784c0239f0dcf29e56f64ae7"
+    },
+    {
+      "upstream": "app/src/native/assets/cappella/avatar/avatar8.jpg",
+      "path": "app/src/main/assets/cappella/avatar/avatar8.jpg",
+      "upstream_import_sha256": "7053aefa3db4762429c716357edbab26d5c3a3ee34a985f2b55637fe6be0c545"
+    },
+    {
+      "upstream": "app/src/native/assets/cappella/avatar/avatar9.jpg",
+      "path": "app/src/main/assets/cappella/avatar/avatar9.jpg",
+      "upstream_import_sha256": "4a5ac8c269362d9363deb327f3ad9b68cb41d5e4b7464befa1ddf2a18cfc45fc"
+    },
+    {
+      "upstream": "app/src/native/assets/cappella/emo/happy1.png",
+      "path": "app/src/main/assets/cappella/emo/happy1.png",
+      "upstream_import_sha256": "1e6f02ad82ca380f568d815bf1ab74b5947dea81807af259dd10a4f74eac47da"
+    },
+    {
+      "upstream": "app/src/native/assets/cappella/emo/love1.png",
+      "path": "app/src/main/assets/cappella/emo/love1.png",
+      "upstream_import_sha256": "2cada18eb7e4840868b5265236530056d0404d5d7de8e2a31bebf36e9c73153c"
+    },
+    {
+      "upstream": "app/src/native/assets/cappella/emo/normal1.png",
+      "path": "app/src/main/assets/cappella/emo/normal1.png",
+      "upstream_import_sha256": "af367cef80d18457ee4a369930142c2ac025315cfae53505a805d7c63e924d76"
+    },
+    {
+      "upstream": "app/src/native/assets/cappella/emo/sleepy1.png",
+      "path": "app/src/main/assets/cappella/emo/sleepy1.png",
+      "upstream_import_sha256": "3645e1c04a33a849b1e7459fc20fa3b784485abc4fac4077d1fe2c061600fc38"
+    },
+    {
+      "upstream": "app/src/native/assets/cappella/emo/sleepy2.png",
+      "path": "app/src/main/assets/cappella/emo/sleepy2.png",
+      "upstream_import_sha256": "5b68ad3e229048197f5eb2c26be039db2ae25a27187a61914109b33f38c15ce2"
+    },
+    {
+      "upstream": "app/src/native/assets/cappella/emo/sleepy3.png",
+      "path": "app/src/main/assets/cappella/emo/sleepy3.png",
+      "upstream_import_sha256": "bd18102e4b15ef9611ce3b152f37d1fea9f1ccb04b8c0cccbebaef1395acdb52"
+    },
+    {
+      "upstream": "app/src/native/assets/cappella/emo/vibe1.png",
+      "path": "app/src/main/assets/cappella/emo/vibe1.png",
+      "upstream_import_sha256": "6677e3797f321c04b21e322179588d0a90f95e5ff23b15a65896d4cf62238eee"
+    },
+    {
+      "upstream": "app/src/native/assets/cappella/emo/vibe2.png",
+      "path": "app/src/main/assets/cappella/emo/vibe2.png",
+      "upstream_import_sha256": "fca20a65210aecbd68e8763a4c89d9fb4d11d36ecb079d5a221274765c4050f7"
+    },
+    {
+      "upstream": "app/src/native/assets/cappella/emo/vibe3.png",
+      "path": "app/src/main/assets/cappella/emo/vibe3.png",
+      "upstream_import_sha256": "cd63cc165aed3a035d9c671a107040c82d2c3d0e03d10ff33d45b50039946d0b"
+    },
+    {
+      "upstream": "app/src/native/assets/headphone/bunny.mesh",
+      "path": "app/src/main/assets/headphone/bunny.mesh",
+      "upstream_import_sha256": "0d9310161b0a9093d8c9754c5979212f871c6343886f16b707ad4499f91c2956"
+    },
+    {
+      "upstream": "app/src/native/assets/licenses/AGPL-3.0.txt",
+      "path": "app/src/main/assets/licenses/AGPL-3.0.txt",
+      "upstream_import_sha256": "36b91fbcfdd677f4aa80e89666521fa132c6b25c225789b18f5ca57aad0385f5"
+    },
+    {
+      "upstream": "app/src/native/assets/licenses/FFmpeg-LGPL-2.1.txt",
+      "path": "app/src/main/assets/licenses/FFmpeg-LGPL-2.1.txt",
+      "upstream_import_sha256": "92a759ec0febde4750821736bbde642a3b835c0604fc81bee62f9e428f86981f"
+    },
+    {
+      "upstream": "app/src/native/assets/licenses/UniLyric-MIT.txt",
+      "path": "app/src/main/assets/licenses/UniLyric-MIT.txt",
+      "upstream_import_sha256": "afd0ad640fe44a4f5d4b96dd071831713671f2da0351b4219d08a994624e8bc1"
+    },
+    {
+      "upstream": "app/src/native/assets/licenses/arm-asr-LICENSE.txt",
+      "path": "app/src/main/assets/licenses/arm-asr-LICENSE.txt",
+      "upstream_import_sha256": "a0d55ef7c50741bfaeed58aaa9051cd7b0242e1c82b57978b4334a80af5ebfda"
+    },
+    {
+      "upstream": "app/src/native/assets/licenses/glslang-LICENSE.txt",
+      "path": "app/src/main/assets/licenses/glslang-LICENSE.txt",
+      "upstream_import_sha256": "ff9519a6df09776510c884a9c03ec8a6dcd3ab4ec284e73383d38ce0faa11d05"
+    },
+    {
+      "upstream": "app/src/native/res/drawable-nodpi/avatar_7x11x13.jpg",
+      "path": "app/src/main/res/drawable-nodpi/avatar_7x11x13.jpg",
+      "upstream_import_sha256": "14574f0b3fe18ffe8a529ca257c27f5402b7b3dab2ddf4d2461ef65eeb614352"
+    },
+    {
+      "upstream": "app/src/native/res/drawable-nodpi/avatar_androidx.png",
+      "path": "app/src/main/res/drawable-nodpi/avatar_androidx.png",
+      "upstream_import_sha256": "a374ede2eed5a9f0e8fb512075d7382aa153bd793ac4c22ae067722ce7e3bcb7"
+    },
+    {
+      "upstream": "app/src/native/res/drawable-nodpi/avatar_apoint123.png",
+      "path": "app/src/main/res/drawable-nodpi/avatar_apoint123.png",
+      "upstream_import_sha256": "6a93f0f5efb1b517f23824af946b4a9f22a7af72c2a27bdfdded3dd4bc53b383"
+    },
+    {
+      "upstream": "app/src/native/res/drawable-nodpi/avatar_binaryify.jpg",
+      "path": "app/src/main/res/drawable-nodpi/avatar_binaryify.jpg",
+      "upstream_import_sha256": "92f80d42a9015e7e2bc9690f8d939a918468ea9f6ea2d6a30a68c45ebfcaaf8e"
+    },
+    {
+      "upstream": "app/src/native/res/drawable-nodpi/avatar_chenmozhijin.png",
+      "path": "app/src/main/res/drawable-nodpi/avatar_chenmozhijin.png",
+      "upstream_import_sha256": "cc0585f96bd485e182e967a83746ef45aa152458c49a6b977c99f0a144c533ae"
+    },
+    {
+      "upstream": "app/src/native/res/drawable-nodpi/avatar_chthollyphile.png",
+      "path": "app/src/main/res/drawable-nodpi/avatar_chthollyphile.png",
+      "upstream_import_sha256": "dfb8914ede2cd2fcda11aa908164002b228813e3d84136b1301e226d1c5a2a34"
+    },
+    {
+      "upstream": "app/src/native/res/drawable-nodpi/avatar_davidhdev.png",
+      "path": "app/src/main/res/drawable-nodpi/avatar_davidhdev.png",
+      "upstream_import_sha256": "1ce1ae8631a9af1da0f7550f473ef85953a1ed99bb7434668aa73b559761078c"
+    },
+    {
+      "upstream": "app/src/native/res/drawable-nodpi/avatar_foedusprogramme.jpg",
+      "path": "app/src/main/res/drawable-nodpi/avatar_foedusprogramme.jpg",
+      "upstream_import_sha256": "2d14a14e8048723b8279bea80733abdd852fa9e2993b40619659393b229799c5"
+    },
+    {
+      "upstream": "app/src/native/res/drawable-nodpi/avatar_framework7io.png",
+      "path": "app/src/main/res/drawable-nodpi/avatar_framework7io.png",
+      "upstream_import_sha256": "73381b59282c62df9aa87a7d021ac39bd3c50795a374ee403f30c93c2cbbe186"
+    },
+    {
+      "upstream": "app/src/native/res/drawable-nodpi/avatar_kyant0.jpg",
+      "path": "app/src/main/res/drawable-nodpi/avatar_kyant0.jpg",
+      "upstream_import_sha256": "a37568b09e0d72c648a0f0a248e87078b424c836fb2b03e7b40720291dfd33c9"
+    },
+    {
+      "upstream": "app/src/native/res/drawable-nodpi/avatar_lucide_icons.png",
+      "path": "app/src/main/res/drawable-nodpi/avatar_lucide_icons.png",
+      "upstream_import_sha256": "897c7a1f0a31d9d48184332cc6e3b89199c87fbae3f134aa1c8355364da023d5"
+    },
+    {
+      "upstream": "app/src/native/res/drawable-nodpi/avatar_mingcute_design.png",
+      "path": "app/src/main/res/drawable-nodpi/avatar_mingcute_design.png",
+      "upstream_import_sha256": "3e4dbee0e832e6c8ae64122cc56847b6d1019292f82a77e902e16010bb9c8144"
+    },
+    {
+      "upstream": "app/src/native/res/drawable-nodpi/avatar_navidrome.png",
+      "path": "app/src/main/res/drawable-nodpi/avatar_navidrome.png",
+      "upstream_import_sha256": "9c9aa5da942f0613e9d9529e6cae476b30862876ccc5c5a24430c33bd6c47b8a"
+    },
+    {
+      "upstream": "app/src/native/res/drawable-nodpi/avatar_neteasecloudmusicapienhanced.jpg",
+      "path": "app/src/main/res/drawable-nodpi/avatar_neteasecloudmusicapienhanced.jpg",
+      "upstream_import_sha256": "c266fee08340d1312245c3f618e2613d01463111ae8478dd30253beb7fe47b3e"
+    },
+    {
+      "upstream": "app/src/native/res/drawable-nodpi/avatar_shadcn.jpg",
+      "path": "app/src/main/res/drawable-nodpi/avatar_shadcn.jpg",
+      "upstream_import_sha256": "e75ed6f3a411da497a6674f7f8feaac52ebe026fb244ec6ad8583f78e3704cb0"
+    },
+    {
+      "upstream": "app/src/native/res/drawable-nodpi/avatar_soiaf.png",
+      "path": "app/src/main/res/drawable-nodpi/avatar_soiaf.png",
+      "upstream_import_sha256": "8e39b3f06234e082e4ae8417b6df584ef47bb13e9b51243f0ede16ce144952f1"
+    },
+    {
+      "upstream": "app/src/native/res/drawable-nodpi/avatar_square.png",
+      "path": "app/src/main/res/drawable-nodpi/avatar_square.png",
+      "upstream_import_sha256": "6beb2656063d9001ce44496e7ad5dab0943e43d53ca05ac21bfa501757599510"
+    },
+    {
+      "upstream": "app/src/native/res/drawable-nodpi/avatar_steve_xmh.png",
+      "path": "app/src/main/res/drawable-nodpi/avatar_steve_xmh.png",
+      "upstream_import_sha256": "75b63bceff142f41d60a710064847099e9791078ded4fec17831873dd9b00d2c"
+    },
+    {
+      "upstream": "app/src/native/res/drawable-nodpi/avatar_tabidachinokaze.jpg",
+      "path": "app/src/main/res/drawable-nodpi/avatar_tabidachinokaze.jpg",
+      "upstream_import_sha256": "6f0c58a9a572ffd1cbf84d8223461aa499dc943adaf00cd49abb640c51c6750a"
+    },
+    {
+      "upstream": "app/src/native/res/drawable-nodpi/avatar_wxriw.png",
+      "path": "app/src/main/res/drawable-nodpi/avatar_wxriw.png",
+      "upstream_import_sha256": "9adbaaa909f713ccccd7d01cbecba8ce90a13e06c0aab5f78964e5c730de91d3"
+    },
+    {
+      "upstream": "app/src/native/res/drawable-nodpi/avatar_zeehan2005.jpg",
+      "path": "app/src/main/res/drawable-nodpi/avatar_zeehan2005.jpg",
+      "upstream_import_sha256": "965f333b44a9cfbf6dbd20db3383eeb18d7249daaa7ec8c613df7f68026ef02b"
+    },
+    {
+      "upstream": "app/src/native/res/drawable-nodpi/avatar_zxing.png",
+      "path": "app/src/main/res/drawable-nodpi/avatar_zxing.png",
+      "upstream_import_sha256": "fdff2b0ad0bb9a0caa6d6570e315872de2f13809644de6ccfe823fd677e4200e"
+    },
+    {
+      "upstream": "app/src/native/res/drawable-nodpi/widget_preview_lyrics.png",
+      "path": "app/src/main/res/drawable-nodpi/widget_preview_lyrics.png",
+      "upstream_import_sha256": "397db5d87c8360a2ecdbc9e2a308f5b9c33b79964c905b9c40b8dbfd7eaa6613"
+    },
+    {
+      "upstream": "app/src/native/res/drawable-nodpi/widget_preview_now_playing.png",
+      "path": "app/src/main/res/drawable-nodpi/widget_preview_now_playing.png",
+      "upstream_import_sha256": "f37a08e9c1834f6f870d8d29f82f38d99b6fe64eb889fc823b46fc2ae345c957"
+    },
+    {
+      "upstream": "app/src/native/res/drawable-nodpi/widget_preview_playlists.png",
+      "path": "app/src/main/res/drawable-nodpi/widget_preview_playlists.png",
+      "upstream_import_sha256": "19104b52ff4d19ebfd88dcdbfb5598d26f5d45ad31781f7792ec56a4be7c4bfe"
+    },
+    {
+      "upstream": "app/src/native/res/drawable-nodpi/widget_preview_queue.png",
+      "path": "app/src/main/res/drawable-nodpi/widget_preview_queue.png",
+      "upstream_import_sha256": "f1985963bea5c56e0a4d3d6920e6b3e7becab4be6e0e220499b87f5c35436f2b"
+    },
+    {
+      "upstream": "app/src/native/res/drawable/ic_launcher_native.xml",
+      "path": "app/src/main/res/drawable/ic_launcher_native.xml",
+      "upstream_import_sha256": "a1aa5589585d5bbd21786a25387aa7aa8b4135c1a9e47d9fa5100e720c99a308"
+    },
+    {
+      "upstream": "app/src/native/res/drawable/ic_notif_fav_off.xml",
+      "path": "app/src/main/res/drawable/ic_notif_fav_off.xml",
+      "upstream_import_sha256": "2341dccdb21196028cd5ab3eedaf42d08d923b4fff4780047680cae7ba606b89"
+    },
+    {
+      "upstream": "app/src/native/res/drawable/ic_notif_fav_on.xml",
+      "path": "app/src/main/res/drawable/ic_notif_fav_on.xml",
+      "upstream_import_sha256": "e9cae1c9a92699a46610da89aca8fd6bc7024e3592b5b0fb887cd6f5fe6d6c52"
+    },
+    {
+      "upstream": "app/src/native/res/drawable/ic_notif_lyric_off.xml",
+      "path": "app/src/main/res/drawable/ic_notif_lyric_off.xml",
+      "upstream_import_sha256": "f75c5e33b843ef1195c1106d02263bd4479a8cd5912454f03a721a5f24bae2f6"
+    },
+    {
+      "upstream": "app/src/native/res/drawable/ic_notif_lyric_on.xml",
+      "path": "app/src/main/res/drawable/ic_notif_lyric_on.xml",
+      "upstream_import_sha256": "ad6f8cad7ab62b68505efd03d24960a85fdde081ec940c22470c1083e3e4f640"
+    },
+    {
+      "upstream": "app/src/native/res/drawable/ic_olbyine_bg_aurora.xml",
+      "path": "app/src/main/res/drawable/ic_olbyine_bg_aurora.xml",
+      "upstream_import_sha256": "bd5c8a8c5237398badad86c2011094ece66dbeda5ad0d3abd055b543519e840f"
+    },
+    {
+      "upstream": "app/src/native/res/drawable/ic_olbyine_bg_coral.xml",
+      "path": "app/src/main/res/drawable/ic_olbyine_bg_coral.xml",
+      "upstream_import_sha256": "3f7d11235df7800ea2981853e1f7e34f4385a83ae7a2a2ddd30a1c07e4a2e4c9"
+    },
+    {
+      "upstream": "app/src/native/res/drawable/ic_olbyine_bg_midnight.xml",
+      "path": "app/src/main/res/drawable/ic_olbyine_bg_midnight.xml",
+      "upstream_import_sha256": "583a53a823e4e2c9a4c37b3dd5e0eb00605b11c9964447a3db24472302c6caad"
+    },
+    {
+      "upstream": "app/src/native/res/drawable/ic_olbyine_bg_ocean.xml",
+      "path": "app/src/main/res/drawable/ic_olbyine_bg_ocean.xml",
+      "upstream_import_sha256": "291521a89596eb38de44ee4939a986cb372ce076ef3217de14d6539c07d65de1"
+    },
+    {
+      "upstream": "app/src/native/res/drawable/ic_olbyine_bg_porcelain.xml",
+      "path": "app/src/main/res/drawable/ic_olbyine_bg_porcelain.xml",
+      "upstream_import_sha256": "c030b04d82bfc8c8f32e252282ea504f325e13c70fbacf4ab70322d8539c14c6"
+    },
+    {
+      "upstream": "app/src/native/res/drawable/ic_olbyine_glyph_dark.xml",
+      "path": "app/src/main/res/drawable/ic_olbyine_glyph_dark.xml",
+      "upstream_import_sha256": "7b4872b77bb85c09708bc90a9202aa41198fe59309bbef0f94236635fae55b68"
+    },
+    {
+      "upstream": "app/src/native/res/drawable/ic_olbyine_glyph_light.xml",
+      "path": "app/src/main/res/drawable/ic_olbyine_glyph_light.xml",
+      "upstream_import_sha256": "f0c330ac84f575274013c79d249bae6158fc1794e8af116ba597ef210bee0f0f"
+    },
+    {
+      "upstream": "app/src/native/res/drawable/ic_olbyine_glyph_mono.xml",
+      "path": "app/src/main/res/drawable/ic_olbyine_glyph_mono.xml",
+      "upstream_import_sha256": "2e1f5c4ffab1402ba5d4c4906e356a2253bd0ac40d12f796093365048d4fa51a"
+    },
+    {
+      "upstream": "app/src/native/res/drawable/ic_stat_olbyine.xml",
+      "path": "app/src/main/res/drawable/ic_stat_olbyine.xml",
+      "upstream_import_sha256": "080cd58c62dd75441da37e74ac16479c8605786da886c50f363d3ab84b0759a7"
+    },
+    {
+      "upstream": "app/src/native/res/drawable/ic_stat_olbyine_live.xml",
+      "path": "app/src/main/res/drawable/ic_stat_olbyine_live.xml",
+      "upstream_import_sha256": "080cd58c62dd75441da37e74ac16479c8605786da886c50f363d3ab84b0759a7"
+    },
+    {
+      "upstream": "app/src/native/res/drawable/ic_widget_next.xml",
+      "path": "app/src/main/res/drawable/ic_widget_next.xml",
+      "upstream_import_sha256": "1d3f284963bbf5f6dcf5b0bec56bed943adfc0dce9dc90e7b979563f9de6834f"
+    },
+    {
+      "upstream": "app/src/native/res/drawable/ic_widget_pause.xml",
+      "path": "app/src/main/res/drawable/ic_widget_pause.xml",
+      "upstream_import_sha256": "3db6a6f2fc09962b41934d062474090feaec9e705d0d5a0c92e6b754e8b612e7"
+    },
+    {
+      "upstream": "app/src/native/res/drawable/ic_widget_play.xml",
+      "path": "app/src/main/res/drawable/ic_widget_play.xml",
+      "upstream_import_sha256": "cecc4b46e36d53598b64f32ba52894025611aab50abe9f86aaf4035e64a79d56"
+    },
+    {
+      "upstream": "app/src/native/res/drawable/ic_widget_previous.xml",
+      "path": "app/src/main/res/drawable/ic_widget_previous.xml",
+      "upstream_import_sha256": "766f9db3e0535adb0873ea8b89ea19d01c07ff2f623fb1aa4c3c8b373cb378e4"
+    },
+    {
+      "upstream": "app/src/native/res/drawable/tv_banner.xml",
+      "path": "app/src/main/res/drawable/tv_banner.xml",
+      "upstream_import_sha256": "b48f432ccf109f98d8733cd653ab3daed02ba4a813b491400bbc17ba52245f3a"
+    },
+    {
+      "upstream": "app/src/native/res/drawable/widget_background.xml",
+      "path": "app/src/main/res/drawable/widget_background.xml",
+      "upstream_import_sha256": "6cdd2a99582de802c0682955410a4c54589f68f9970a8d5199f36e91cb9fb3fc"
+    },
+    {
+      "upstream": "app/src/native/res/drawable/widget_clip.xml",
+      "path": "app/src/main/res/drawable/widget_clip.xml",
+      "upstream_import_sha256": "91861c6052767429882dc9714a63494fe967cef2bb9bbe7423b4aba5b481cd5f"
+    },
+    {
+      "upstream": "app/src/native/res/drawable/widget_cover_placeholder.xml",
+      "path": "app/src/main/res/drawable/widget_cover_placeholder.xml",
+      "upstream_import_sha256": "538900e9a17340641f550c21ebcd0589a0d1540933f4b7dd9170fee043e0cf03"
+    },
+    {
+      "upstream": "app/src/native/res/drawable/widget_preview.xml",
+      "path": "app/src/main/res/drawable/widget_preview.xml",
+      "upstream_import_sha256": "6558f33a809c0285c7747183958937186f0a81b7a0336dc370338194703f9dc7"
+    },
+    {
+      "upstream": "app/src/native/res/layout/widget_lyrics.xml",
+      "path": "app/src/main/res/layout/widget_lyrics.xml",
+      "upstream_import_sha256": "42c0b4824b935247cc14f2bda14d21642572101668dc7011cab369cc4b6893ac"
+    },
+    {
+      "upstream": "app/src/native/res/layout/widget_lyrics_minimal.xml",
+      "path": "app/src/main/res/layout/widget_lyrics_minimal.xml",
+      "upstream_import_sha256": "e87fe25f89b3cb494178696163f25f944f288c43531221020ba9b1f8dbd411f4"
+    },
+    {
+      "upstream": "app/src/native/res/layout/widget_lyrics_serif.xml",
+      "path": "app/src/main/res/layout/widget_lyrics_serif.xml",
+      "upstream_import_sha256": "256790fbf2671c899519ba40cca70892de2f23d36380317aab21c32d4dfb00ad"
+    },
+    {
+      "upstream": "app/src/native/res/layout/widget_lyrics_shadow.xml",
+      "path": "app/src/main/res/layout/widget_lyrics_shadow.xml",
+      "upstream_import_sha256": "19d77ca63ab6c803d340b4e4d5954afb07c518b3e9dbbc73b8c64364403423aa"
+    },
+    {
+      "upstream": "app/src/native/res/layout/widget_lyrics_side.xml",
+      "path": "app/src/main/res/layout/widget_lyrics_side.xml",
+      "upstream_import_sha256": "1352cfe003c5a800829c3d9d3e55c241f3aa2b3d3f090670c3b8b51ecce3f34d"
+    },
+    {
+      "upstream": "app/src/native/res/layout/widget_now_playing.xml",
+      "path": "app/src/main/res/layout/widget_now_playing.xml",
+      "upstream_import_sha256": "5f3763add634b9cb23a252022bb0b61efffe82a30be82df6e1dd314524ecd5c8"
+    },
+    {
+      "upstream": "app/src/native/res/layout/widget_playlists.xml",
+      "path": "app/src/main/res/layout/widget_playlists.xml",
+      "upstream_import_sha256": "aff8ee638e932267afdb7f47bdcd804e87cd3d595c581fa2fb6a3ae81c506200"
+    },
+    {
+      "upstream": "app/src/native/res/layout/widget_queue.xml",
+      "path": "app/src/main/res/layout/widget_queue.xml",
+      "upstream_import_sha256": "6bf68108f131be310357eea6f7afe27bdf88cb4575f5f7c4b358abe217ef7ff5"
+    },
+    {
+      "upstream": "app/src/native/res/mipmap-anydpi-v26/ic_launcher_aurora.xml",
+      "path": "app/src/main/res/mipmap-anydpi-v26/ic_launcher_aurora.xml",
+      "upstream_import_sha256": "bf5f9cb8b0b342c89fb90789f7e79cddb49a2115561b3904276b80504e1a6d92"
+    },
+    {
+      "upstream": "app/src/native/res/mipmap-anydpi-v26/ic_launcher_coral.xml",
+      "path": "app/src/main/res/mipmap-anydpi-v26/ic_launcher_coral.xml",
+      "upstream_import_sha256": "8c5985c6abbc8c7f5658c49303e3335d455d128938166311983800b3bca29fe2"
+    },
+    {
+      "upstream": "app/src/native/res/mipmap-anydpi-v26/ic_launcher_midnight.xml",
+      "path": "app/src/main/res/mipmap-anydpi-v26/ic_launcher_midnight.xml",
+      "upstream_import_sha256": "5da06202a5fd9aa95f708a967da1305f72600343864e55d5e103adc6c66c8f34"
+    },
+    {
+      "upstream": "app/src/native/res/mipmap-anydpi-v26/ic_launcher_ocean.xml",
+      "path": "app/src/main/res/mipmap-anydpi-v26/ic_launcher_ocean.xml",
+      "upstream_import_sha256": "0ea125d2b396953ca138a4cea94f176ba4f2e43cb18a45fb22e3e2af79036360"
+    },
+    {
+      "upstream": "app/src/native/res/mipmap-anydpi-v26/ic_launcher_porcelain.xml",
+      "path": "app/src/main/res/mipmap-anydpi-v26/ic_launcher_porcelain.xml",
+      "upstream_import_sha256": "18a0b80399111f2532f97de19e4adfe6cc11c4adeec2b77f1464fc09277cfdc1"
+    },
+    {
+      "upstream": "app/src/native/res/values/strings.xml",
+      "path": "app/src/main/res/values/strings.xml",
+      "upstream_import_sha256": "70972864095d45ea4947243cfb2b60d07d42bff9d3e1bd5923a0245a63fb49e8"
+    },
+    {
+      "upstream": "app/src/native/res/values/styles.xml",
+      "path": "app/src/main/res/values/styles.xml",
+      "upstream_import_sha256": "6b31097ddf0cccea9a0e7fe267cfecab5c50faa810702b11649bb9c618558a00"
+    },
+    {
+      "upstream": "app/src/native/res/xml/data_extraction_rules.xml",
+      "path": "app/src/main/res/xml/data_extraction_rules.xml",
+      "upstream_import_sha256": "5511fd8d67d5d7fcc1b0f61c76fba0faa9b2eb3d96dc64893d9011797956143f"
+    },
+    {
+      "upstream": "app/src/native/res/xml/widget_lyrics_info.xml",
+      "path": "app/src/main/res/xml/widget_lyrics_info.xml",
+      "upstream_import_sha256": "6218cded762d27c169d78e53ce94d87743c9abbff711c600b555cb228422220a"
+    },
+    {
+      "upstream": "app/src/native/res/xml/widget_now_playing_info.xml",
+      "path": "app/src/main/res/xml/widget_now_playing_info.xml",
+      "upstream_import_sha256": "69d8befa98695f1757757977938bb7578377ba464e9c77c764ff3cfbe8d0a796"
+    },
+    {
+      "upstream": "app/src/native/res/xml/widget_playlists_info.xml",
+      "path": "app/src/main/res/xml/widget_playlists_info.xml",
+      "upstream_import_sha256": "ab4dbc05f60f4b190a2816a736850412fbd09c503538200f518da17c11c7eb0c"
+    },
+    {
+      "upstream": "app/src/native/res/xml/widget_queue_info.xml",
+      "path": "app/src/main/res/xml/widget_queue_info.xml",
+      "upstream_import_sha256": "d8ffdad2e24ce8c8b46bb2fc140aff9dd148c106ae389347e558af79a1ac9887"
+    }
+  ],
+  "note": "Initial upstream import map; paths may have been adapted or removed. Hashes identify original imported files, not current release."
+}

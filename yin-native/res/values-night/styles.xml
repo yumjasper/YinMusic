@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#101013</item>
+        <item name="android:colorBackground">#101013</item>
+        <item name="android:colorAccent">#B7CCE6</item>
+        <item name="android:statusBarColor">#101013</item>
+        <item name="android:navigationBarColor">#101013</item>
+        <item name="android:textColorPrimary">#F9F8FC</item>
+        <item name="android:textColorSecondary">#B8B7C2</item>
+        <item name="android:textColorHint">#B8B7C2</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:alertDialogTheme">@style/AppDialog</item>
+    </style>
+
+    <style name="AppDialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#B7CCE6</item>
+        <item name="android:windowBackground">@drawable/soft_dialog</item>
+        <item name="android:textColorPrimary">#F9F8FC</item>
+        <item name="android:textColorSecondary">#B8B7C2</item>
+    </style>
+    <color name="panel">#1D1C22</color>
+</resources>

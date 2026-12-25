@@ -1,0 +1,26 @@
+plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android'; id 'org.jetbrains.kotlin.plugin.compose' }
+def yinAbi = project.findProperty('yinAbi') ?: 'arm64-v8a'
+def productVersion = new Properties()
+rootProject.file('version.properties').withInputStream { productVersion.load(it) }
+def yinProductQa = project.findProperty('yinProductQa') == 'true'
+android {
+ namespace 'com.olbyine.music'
+ compileSdkVersion "android-37.0"
+ defaultConfig {
+  applicationId yinProductQa ? 'com.ttmusic.app.yin.productqa' : 'com.ttmusic.app.yin'
+  minSdk 29
+  targetSdk 36
+  versionCode productVersion.getProperty('versionCode').toInteger()
+  versionName productVersion.getProperty('versionName')
+  ndk { abiFilters yinAbi.toString() }
+ }
+ buildTypes { release { minifyEnabled false; shrinkResources false } }
+ buildFeatures { compose true; buildConfig true }
+ compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+ packaging { resources { excludes += ['/META-INF/{AL2.0,LGPL2.1}', '/META-INF/NOTICE.md', '/META-INF/LICENSE.md', 'DebugProbesKt.bin', '/META-INF/*.version', '/kotlin/**', '/META-INF/com.android.tools/**'] } }
+}
+kotlin { compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17 } }
+apply from: rootProject.file('gradle/dependencies.gradle')
+dependencies { implementation project(':lyrickt'); implementation project(':alac-decoder') }
+
+ dependencies { implementation project(':yin-native') }

@@ -1,0 +1,23 @@
+YinMusic third-party notice: AndroidLiquidGlass / Backdrop 1.0.0
+Copyright 2025 Kyant
+Apache License, Version 2.0 (see kyant_backdrop_license.txt).
+Upstream: https://github.com/Kyant0/AndroidLiquidGlass
+Tag/commit: 1.0.0 / eada9a8600142c1bd6a5c5fc143d06f599cdfaef
+
+Modification record (YinMusic, 2026-12-24):
+- Retains exact RoundedRectSDF, RoundedRectRefractionShaderString,
+  RoundedRectRefractionWithDispersionShaderString, DefaultHighlightShaderString
+  and AmbientHighlightShaderString from Shaders.kt, with Kotlin string
+  interpolation expanded and Java string-literal escaping only.
+- KyantBackdrop.java adapts the Android graphics operations in
+  HighlightModifier.kt (clipped twice-width stroke, blur mask,
+  separate Plus composition), HighlightStyle.kt (uniform values),
+  Lens.kt (effect uniforms), and ShadowModifier.kt (blurred outline,
+  offset and CLEAR shape mask) to the existing native Java View Canvas.
+- YinMusic supplies its own scene bitmap, scope, layout, material strengths,
+  viewport/sibling soft masking and Android lifecycle.
+- The independent upstream project is Apache-2.0. No Olbyine app
+  source or assets were copied. No Compose runtime is bundled by this port.
+
+The original upstream source files and LICENSE are preserved in
+third_party/kyant-backdrop-1.0.0 in the source distribution.

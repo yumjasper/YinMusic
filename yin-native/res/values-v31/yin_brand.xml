@@ -1,0 +1,7 @@
+<resources>
+    <color name="yin_icon_background">@android:color/system_neutral1_50</color>
+    <style name="YinLaunchTheme" parent="AppTheme">
+        <item name="android:windowSplashScreenBackground">@color/yin_icon_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/yin_music_symbol</item>
+    </style>
+</resources>

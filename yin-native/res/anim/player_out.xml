@@ -1,0 +1,4 @@
+<set xmlns:android="http://schemas.android.com/apk/res/android" android:interpolator="@anim/player_ease">
+    <translate android:duration="255" android:fromYDelta="0%" android:toYDelta="10%" />
+    <alpha android:duration="255" android:fromAlpha="1" android:toAlpha="0" />
+</set>

@@ -1,0 +1,49 @@
+YinMusic icon resources — upstream original SVG artwork, Apache License 2.0
+MingCute (MingCute Design), https://github.com/mingcute-design/mingcute-icons, tag v2.97, commit fef7ef9569384e6e2d6d45e199263f3d119a8f8e
+Google Material Design Icons (Google), https://github.com/google/material-design-icons, official Material Rounded SVG, Apache-2.0
+Native VectorDrawable conversion: retains the visible original path geometries, preserves each inherited fill-rule and opacity; monochrome tint and size are controlled by app. No Olbyine AGPL implementation or assets were copied.
+star = MingCute svg/shape/star_fill.svg
+appearance = MingCute svg/design/brightness_line.svg
+palette = MingCute svg/design/palette_line.svg
+locate = MingCute svg/map/aiming_line.svg
+check = MingCute svg/system/check_line.svg
+sort = MingCute svg/editor/sort_descending_line.svg
+disc = MingCute svg/media/album_line.svg
+wave = MingCute svg/media/sound_line_line.svg
+repeat = MingCute svg/media/repeat_line.svg
+single = MingCute svg/media/repeat_one_line.svg
+random = MingCute svg/media/shuffle_line.svg
+go = MingCute svg/arrow/right_line.svg
+download = MingCute svg/file/download_line.svg
+home = MingCute svg/building/home_3_line.svg
+home_fill = MingCute svg/building/home_3_fill.svg
+search = MingCute svg/file/search_line.svg
+search_fill = MingCute svg/file/search_fill.svg
+chart = MingCute svg/business/chart_bar_line.svg
+chart_fill = MingCute svg/business/chart_bar_fill.svg
+albums = MingCute svg/media/playlist_line.svg
+albums_fill = MingCute svg/media/playlist_fill.svg
+person = MingCute svg/user/user_3_line.svg
+person_fill = MingCute svg/user/user_3_fill.svg
+down = MingCute svg/arrow/down_line.svg
+back = MingCute svg/arrow/arrow_left_line.svg
+next = MingCute svg/media/skip_forward_fill.svg
+prev = MingCute svg/media/skip_previous_fill.svg
+play = MingCute svg/media/play_fill.svg
+pause = MingCute svg/media/pause_fill.svg
+more = MingCute svg/system/more_1_line.svg
+lyrics = MingCute svg/contact/message_3_line.svg
+note = MingCute svg/media/music_line.svg
+heart = MingCute svg/shape/heart_line.svg
+heart_fill = MingCute svg/shape/heart_fill.svg
+queue = MingCute svg/media/playlist_line.svg
+comment = MingCute svg/contact/chat_3_line.svg
+folder = MingCute svg/file/folder_line.svg
+settings = MingCute svg/system/settings_3_line.svg
+cloud = MingCute svg/weather/cloud_line.svg
+add = MingCute svg/system/add_line.svg
+close = MingCute svg/system/close_line.svg
+order = Google Material Rounded playlist_play.svg
+infinity = Google Material Rounded all_inclusive.svg
+phone = Google Material Rounded phone_android.svg
+headphones = Google Material Rounded headphones.svg

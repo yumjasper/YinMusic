@@ -1,0 +1,4 @@
+<resources>
+    <color name="yin_icon_background">#F1F0F4</color>
+    <style name="YinLaunchTheme" parent="AppTheme"/>
+</resources>

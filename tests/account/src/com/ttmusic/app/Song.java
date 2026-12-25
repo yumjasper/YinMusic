@@ -1,0 +1,1 @@
+package com.ttmusic.app;public final class Song {public String source,songmid,name,singer,hash,interval;}
