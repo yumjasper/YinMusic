@@ -70,19 +70,26 @@ public final class Api {
     }
 
     public static String raw(String method, String path, JSONObject body, boolean admin, boolean auth, boolean allowEmptyPath, int readTimeoutMs) throws Exception {
-        String usedToken = auth ? Prefs.token() : "";
+        Prefs.ServerSession session = Prefs.serverSession();
         try {
-            return rawOnce(method, path, body, admin, auth, allowEmptyPath, readTimeoutMs);
+            return rawOnce(method, path, body, admin, auth, allowEmptyPath, readTimeoutMs, session);
         } catch (ApiException e) {
-            if (auth && e.code == 401 && AutoLogin.relogin(usedToken)) {
-                return rawOnce(method, path, body, admin, auth, allowEmptyPath, readTimeoutMs);
+            if (auth && e.code == 401 && Prefs.retryWithNewTokenOrExpire(session)) {
+                Prefs.ServerSession retry = Prefs.serverSession();
+                if (retry.server.equals(session.server) && retry.username.equals(session.username) && !retry.token.isEmpty()) {
+                    try { return rawOnce(method, path, body, admin, auth, allowEmptyPath, readTimeoutMs, retry); }
+                    catch (ApiException repeated) {
+                        if (repeated.code == 401) Prefs.retryWithNewTokenOrExpire(retry);
+                        throw repeated;
+                    }
+                }
             }
             throw e;
         }
     }
 
-    private static String rawOnce(String method, String path, JSONObject body, boolean admin, boolean auth, boolean allowEmptyPath, int readTimeoutMs) throws Exception {
-        String base = Prefs.server();
+    private static String rawOnce(String method, String path, JSONObject body, boolean admin, boolean auth, boolean allowEmptyPath, int readTimeoutMs, Prefs.ServerSession session) throws Exception {
+        String base = session.server;
         if (base.isEmpty()) throw new ApiException(400, "请先配置服务器地址");
         String urlStr = path.startsWith("http") ? path : base + path;
         URL configured=new URL(base), requested=new URL(urlStr);
@@ -101,15 +108,15 @@ public final class Api {
         conn.setRequestProperty("Accept", "application/json, text/plain, */*");
         conn.setRequestProperty("User-Agent", "TTMusicAndroid/1.0");
         if (auth) {
-            String token = Prefs.token();
+            String token = session.token;
             if (!token.isEmpty()) {
                 conn.setRequestProperty("x-user-token", token);
-                String u = Prefs.username();
+                String u = session.username;
                 if (!u.isEmpty()) conn.setRequestProperty("x-user-name", u);
             }
         }
         if (admin) {
-            String ap = Prefs.adminPass();
+            String ap = session.adminPass;
             if (!ap.isEmpty()) conn.setRequestProperty("x-frontend-auth", ap);
         }
         if (body != null) {

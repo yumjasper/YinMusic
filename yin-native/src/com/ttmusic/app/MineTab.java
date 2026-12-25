@@ -500,18 +500,12 @@ public class MineTab extends Tab {
             a.hideKeyboard();
             App.bg(() -> {
                 try {
-                    String token = Api.login(u, p);
-                    Prefs.put("username", u);
-                    Prefs.put("token", token);
-                    Prefs.setManualLogout(false);
-                    Prefs.remove("allowDefaultAccountRefresh");
-                    JSONObject d;
-                    try {
-                        d = ListStore.normalize(Api.getLists());
-                        ListStore.data = d;
-                    } catch (Exception e) {
-                        Prefs.logout();
-                        throw new Exception("账号验证失败：" + App.errMsg(e));
+                    YinAccountBridge.login(a, u, p);
+                    // Cloud lists are a separate request; a transient sync failure must not erase a valid login.
+                    try { YinAccountBridge.refreshLists(a); }
+                    catch (Exception syncError) {
+                        if (!Prefs.loggedIn()) throw syncError; // a real matching 401 has already retired the expired token
+                        App.toast("账号已登录，歌单同步暂时失败");
                     }
                     App.ui(() -> {
                         if (a.isFinishing()) return;
@@ -726,12 +720,13 @@ public class MineTab extends Tab {
 
         a.hideKeyboard();
         App.bg(() -> {
-            final boolean ok = Api.verifyAdmin(p);
+            boolean verified = false;
+            try { YinAccountBridge.verifyAdmin(a, p); verified = true; } catch (Exception ignored) {}
+            final boolean ok = verified;
             App.ui(() -> {
                 btn.setEnabled(true);
 
                 if (ok) {
-                    Prefs.put("adminPass", p);
                     adminEdit.setText("");
                     updateAdminStatus();
                     App.toast("管理员验证成功");

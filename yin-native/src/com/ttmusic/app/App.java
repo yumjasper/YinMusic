@@ -34,6 +34,7 @@ public class App extends Application {
     public void onCreate() {
         super.onCreate();
         inst = this;
+        Prefs.initializeConfiguration(); // local-only, does not log in or contact the server
         Ui.palette(this);
         try {
             IntentFilter f = new IntentFilter();

@@ -14,10 +14,16 @@ android {
   versionName productVersion.getProperty('versionName')
   ndk { abiFilters yinAbi.toString() }
  }
- buildTypes { release { minifyEnabled false; shrinkResources false } }
+ buildTypes {
+    release {
+        minifyEnabled true
+        shrinkResources true
+        proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+    }
+}
  buildFeatures { compose true; buildConfig true }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
- packaging { resources { excludes += ['/META-INF/{AL2.0,LGPL2.1}', '/META-INF/NOTICE.md', '/META-INF/LICENSE.md', 'DebugProbesKt.bin', '/META-INF/*.version', '/kotlin/**', '/META-INF/com.android.tools/**'] } }
+ packaging { dex { useLegacyPackaging = (project.findProperty('yinCompressedDex') != 'false') }; resources { excludes += ['/META-INF/{AL2.0,LGPL2.1}', '/META-INF/NOTICE.md', '/META-INF/LICENSE.md', 'DebugProbesKt.bin', '/META-INF/*.version', '/kotlin/**', '/META-INF/com.android.tools/**'] } }
 }
 kotlin { compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17 } }
 apply from: rootProject.file('gradle/dependencies.gradle')

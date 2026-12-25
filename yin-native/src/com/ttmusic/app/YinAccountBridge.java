@@ -51,13 +51,7 @@ public final class YinAccountBridge {
     public static void saveServer(String raw) throws Exception {
         String s = checkedUrl(raw, true);
         synchronized (LOCK) {
-            if (!s.equals(Prefs.server())) {
-                Prefs.setManualLogout(true);
-                Prefs.logout();
-                Prefs.remove("adminPass");
-                ListStore.data = null;
-                Prefs.put("server", s);
-            }
+            if (Prefs.configureServer(s)) ListStore.data = null;
         }
     }
     public static void logout() {
@@ -71,12 +65,12 @@ public final class YinAccountBridge {
         String u = user == null ? "" : user.trim();
         if (u.isEmpty() || password == null || password.isEmpty()) throw new Exception("Credentials required");
         synchronized (LOCK) {
-            // Only explicit successful login commits new credentials; never use bundled defaults here.
+            // Bind the new token to the endpoint/account actually used for login.
+            String expectedServer = Prefs.server();
+            String oldUser = Prefs.username();
             String token = Api.login(u, password);
-            if (token.isEmpty()) throw new Exception("Login failed");
-            if (!u.equals(Prefs.username())) { ListStore.data = null; Prefs.remove("adminPass"); }
-            Prefs.put("username", u); Prefs.put("token", token); Prefs.setManualLogout(false);
-            Prefs.remove("allowDefaultAccountRefresh");
+            if (!Prefs.completeLogin(expectedServer, u, token)) throw new Exception("Login failed or server changed");
+            if (!u.equals(oldUser)) ListStore.data = null;
         }
     }
     public static JSONObject refreshLists(Context c) throws Exception {

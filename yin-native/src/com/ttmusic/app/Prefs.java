@@ -2,8 +2,12 @@ package com.ttmusic.app;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import java.net.URI;
+import java.util.Locale;
 
 public final class Prefs {
+    // Public service endpoint only, explicitly authorized; never bundle account credentials.
+    static final String DEFAULT_SERVER = "http://nasjiang.asia:9527";
 
     private static SharedPreferences sp() {
         return App.ctx().getSharedPreferences("ttm", Context.MODE_PRIVATE);
@@ -25,17 +29,75 @@ public final class Prefs {
         sp().edit().remove(k).apply();
     }
 
+    /**
+     * Normalize equivalent HTTP(S) endpoints without changing an encoded path.
+     * Invalid or explicitly blank settings never silently fall back to the default service.
+     */
     public static String normalizeServer(String raw) {
         String s = raw == null ? "" : raw.trim();
         if (s.isEmpty()) return "";
-        while (s.endsWith("/")) s = s.substring(0, s.length() - 1);
-        if (s.isEmpty()) return "";
-        if (!s.startsWith("http://") && !s.startsWith("https://")) s = "http://" + s;
-        return s;
+        if (!s.contains("://")) s = "http://" + s;
+        try {
+            URI u = new URI(s);
+            String scheme = u.getScheme() == null ? "" : u.getScheme().toLowerCase(Locale.ROOT);
+            if (!scheme.equals("http") && !scheme.equals("https")) return "";
+            if (u.getHost() == null || u.getRawUserInfo() != null || u.getRawQuery() != null || u.getRawFragment() != null) return "";
+            int port = u.getPort();
+            if (port == 0 || port > 65535) return "";
+            if ((scheme.equals("http") && port == 80) || (scheme.equals("https") && port == 443)) port = -1;
+            String host = u.getHost().toLowerCase(Locale.ROOT);
+            if (host.contains(":") && !host.startsWith("[")) host = "[" + host + "]";
+            String path = u.getRawPath() == null ? "" : u.getRawPath();
+            while (path.endsWith("/")) path = path.substring(0, path.length() - 1);
+            return scheme + "://" + host + (port >= 0 ? ":" + port : "") + path;
+        } catch (Exception invalid) { return ""; }
     }
 
-    public static String server() {
+    /**
+     * The pre-2.5.12 APK used the same server as its fallback but frequently did not
+     * persist the key. Materialize that fallback exactly once; keep all existing account
+     * state and an explicitly saved server (including an explicit blank/offline state).
+     */
+    public static synchronized void initializeConfiguration() {
+        SharedPreferences p = sp();
+        if (!p.contains("server")) p.edit().putString("server", DEFAULT_SERVER).apply();
+    }
+
+    public static synchronized String server() {
+        initializeConfiguration();
         return normalizeServer(get("server", ""));
+    }
+
+    /** Immutable endpoint-bound authentication state used for a single network request. */
+    static final class ServerSession {
+        final String server, username, token, adminPass;
+        ServerSession(String server, String username, String token, String adminPass) {
+            this.server = server; this.username = username; this.token = token; this.adminPass = adminPass;
+        }
+    }
+    static synchronized ServerSession serverSession() {
+        return new ServerSession(server(), username(), token(), adminPass());
+    }
+
+    /** A different explicitly configured endpoint retires credentials for the old endpoint only. */
+    static synchronized boolean configureServer(String raw) {
+        String next = normalizeServer(raw);
+        if (next.isEmpty()) throw new IllegalArgumentException("Invalid server URL");
+        String current = server();
+        if (next.equals(current)) return false;
+        sp().edit().putString("server", next).putString("manualLogout", "1")
+            .remove("allowDefaultAccountRefresh").remove("username").remove("token").remove("adminPass").apply();
+        return true;
+    }
+
+    /** Save a successful manual login atomically, without storing its password. */
+    static synchronized boolean completeLogin(String expectedServer, String user, String newToken) {
+        if (expectedServer.isEmpty() || !server().equals(expectedServer) || user.isEmpty() || newToken.isEmpty()) return false;
+        SharedPreferences.Editor editor = sp().edit().putString("username", user).putString("token", newToken)
+            .putString("manualLogout", "0").remove("allowDefaultAccountRefresh");
+        if (!user.equals(username())) editor.remove("adminPass");
+        editor.apply();
+        return true;
     }
 
     public static boolean serverConfigured() {
@@ -74,20 +136,28 @@ public final class Prefs {
         put("manualLogout", v ? "1" : "0");
     }
 
-    /** A confirmed 401 retires just the matching expired token, never another login. */
-    public static synchronized boolean retryWithNewTokenOrExpire(String failedToken) {
-        String current = token();
-        if (failedToken != null && !failedToken.isEmpty() && current.equals(failedToken)) {
-            remove("token");
-            remove("allowDefaultAccountRefresh");
+    /**
+     * A confirmed 401 may retire only the matching account and token on the same endpoint.
+     * Never repeat a previously requested account operation against a different server/user.
+     */
+    static synchronized boolean retryWithNewTokenOrExpire(ServerSession failed) {
+        ServerSession current = serverSession();
+        if (failed == null || failed.token.isEmpty() || !failed.server.equals(current.server)
+                || !failed.username.equals(current.username)) return false;
+        if (current.token.equals(failed.token)) {
+            sp().edit().remove("token").remove("allowDefaultAccountRefresh").apply();
             return false;
         }
-        return loggedIn() && failedToken != null && !failedToken.isEmpty() && !current.equals(failedToken);
+        return !current.server.isEmpty() && !current.token.isEmpty();
     }
 
-    public static void logout() {
-        remove("allowDefaultAccountRefresh");
-        remove("username");
-        remove("token");
+    public static synchronized boolean retryWithNewTokenOrExpire(String failedToken) {
+        ServerSession current = serverSession();
+        return retryWithNewTokenOrExpire(new ServerSession(current.server, current.username,
+            failedToken == null ? "" : failedToken, current.adminPass));
+    }
+
+    public static synchronized void logout() {
+        sp().edit().remove("allowDefaultAccountRefresh").remove("username").remove("token").apply();
     }
 }

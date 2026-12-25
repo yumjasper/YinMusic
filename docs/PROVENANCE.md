@@ -9,3 +9,5 @@ Original authors, upstream source identifiers and license notices are retained. 
 Build/candidate outputs, user data, local configuration, historic test packages and private signing material are deliberately not part of this repository.
 
 The original optional React Bits-derived visual interaction expressions (Commons Clause) were removed and independently replaced with ordinary Compose components; the original business callbacks and core Olbyine playback sheet/gesture and Kyant glass shader paths remain. The prior design inspiration is attributed without redistributing its restricted ports.
+
+YinMusic 2.5.13 (Android code42): the copyright holder separately authorized publishing the fixed service endpoint only. No default username, password or shared authentication token was restored. The same default is materialized as a local preference only when absent, preserving existing explicitly saved endpoints, valid login state and user media data.

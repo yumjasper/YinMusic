@@ -154,7 +154,7 @@ internal fun YinAccountSettings(onMessage:(String)->Unit,onCloudChanged:()->Unit
     },text={
         Column(verticalArrangement=Arrangement.spacedBy(10.dp)){
             when(d){
-                YinDialog.Server->{GlassTextField(first,{first=it},"HTTP(S) URL");Text("更换服务会清除旧服务登录及管理员凭据。HTTP 不提供加密。")}
+                YinDialog.Server->{GlassTextField(first,{first=it},"HTTP(S) URL");Text("服务器地址保存后升级依然保留。保存同一地址不影响登录，仅切换不同地址才清除旧服务凭据。HTTP 不提供加密。")}
                 YinDialog.Login->{GlassTextField(first,{first=it},"用户名");GlassTextField(secret,{secret=it},"密码",password=true)
                     if(state.server.startsWith("http://",true))Text("当前服务器使用 HTTP，凭据不经 TLS 加密。")
                     Text("令牌过期时请重新登录，应用不包含默认账号或密码。")}

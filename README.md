@@ -1,6 +1,6 @@
 # YinMusic
 
-Android music player for a user's local library and their explicitly configured, authorized YinMusic service. The current product is one Android application, `com.ttmusic.app.yin`, with identical classic and liquid-glass layouts, independent light/dark appearance, MediaSession/background controls and responsive in-car layouts. It does not bundle songs, a default service endpoint, shared account, password or third-party login.
+Android music player for a user's local library and their explicitly configured, authorized YinMusic service. The current product is one Android application, `com.ttmusic.app.yin`, with identical classic and liquid-glass layouts, independent light/dark appearance, MediaSession/background controls and responsive in-car layouts. It includes the authorized public default service endpoint only; it does not bundle songs, a shared account, a password or third-party login.
 
 - `app/`: Kotlin/Compose UI and application entry point, adapted from Olbyine Music.
 - `yin-native/`: native Java media/service/account/collection integration.
@@ -22,6 +22,8 @@ Windows:
 .\gradlew.bat :app:assembleRelease -PyinAbi=arm64-v8a
 ```
 
+Release builds apply R8 code shrinking and resource shrinking. Compressible DEX files are packaged by default; `-PyinCompressedDex=false` is an optional uncompressed-DEX build for comparison. This changes package storage, not the shipped feature set. Startup and installation performance can depend on the device and should be measured on target hardware.
+
 The ordinary release build is **unsigned**. The maintainer signs the final ZIP-aligned package with the existing private Android release key using `scripts/sign-release.ps1`, without uploading the key or embedding credentials in the project. The output is verified with `scripts/verify_release.py`. An isolated test build can use `-PyinProductQa=true -PyinAbi=x86_64`; it cannot install official release updates.
 
 ## Updates
@@ -30,7 +32,7 @@ Official stable releases: https://github.com/yumjasper/YinMusic/releases
 
 The app checks stable releases for a greater Android versionCode in a matching ABI artifact. It validates GitHub's SHA-256 asset digest, downloaded APK's package, version and existing Android signing certificate before asking Android to install with the user's confirmation. Fresh installations check automatically on startup; previously saved preferences are respected, and the startup check can be switched off. Existing data is not cleared or migrated to a different app package.
 
-Fresh installations require explicitly configuring your own authorized service and logging in; local library playback does not require a remote login. Never enter credentials into bug reports or attach them to source contributions. If an existing login expires, sign in again. Use HTTPS for Internet-facing servers.
+Fresh installations use the public default server unless an endpoint has already been saved; this configuration is materialized locally once and existing explicit custom settings (including an explicit offline setting) take precedence. A valid saved login token survives in-place updates; sign in manually when no account is authorized or the token expires. Local library playback does not require a remote login. Never enter credentials into bug reports or attach them to source contributions. Use HTTPS for Internet-facing servers.
 
 ## License
 
