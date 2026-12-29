@@ -2237,7 +2237,8 @@ private fun OlbyineAppContent(state: MainUiState, lyrics: LyricsDocument, viewMo
             } },
         ) {
             Column(Modifier.heightIn(max = 320.dp).verticalScroll(androidx.compose.foundation.rememberScrollState())) {
-                Text("版本号 ${update.versionCode} · ${update.size / (1024 * 1024)} MB · ${update.asset.abi}",
+                val sizeText = if (update.size > 0) "${update.size / (1024 * 1024)} MB" else "大小待下载确认"
+                Text("版本号 ${update.versionCode} · ${sizeText} · ${update.asset.abi} · ${update.asset.source.display}",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(8.dp))
                 Text(
@@ -2247,7 +2248,11 @@ private fun OlbyineAppContent(state: MainUiState, lyrics: LyricsDocument, viewMo
                 )
                 updateProgress?.let { percent ->
                     Spacer(Modifier.height(10.dp))
-                    Text(if (percent == 100) "下载校验已完成" else "下载中：${percent}%",
+                    Text(when {
+                        percent == 100 -> "下载校验已完成"
+                        percent < 0 -> "下载中，大小待确认"
+                        else -> "下载中：${percent}%"
+                    },
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
                 }
                 if (updateStatus.isNotBlank()) {
@@ -2256,7 +2261,7 @@ private fun OlbyineAppContent(state: MainUiState, lyrics: LyricsDocument, viewMo
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Spacer(Modifier.height(10.dp))
-                Text("仅从 YinMusic 官方 GitHub Release 获取安装包。Android 系统将向您确认安装。",
+                Text("从 YinMusic 官方 GitHub / Gitee 发布渠道获取同版本安装包。Android 系统将向您确认安装。",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

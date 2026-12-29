@@ -1,0 +1,23 @@
+# YinMusic dual release channels
+
+The production updater (2.5.16 and later) uses the public GitHub stable-release API first, then public Gitee as a fallback. No account, access token, cookie or music-server setting participates in either update channel.
+
+- GitHub: https://github.com/yumjasper/YinMusic/releases
+- Gitee: https://gitee.com/yesterjunior/yinmusic/releases
+
+Network limits: metadata has a 3-second connect, 4-second read and 8-second overall bound; GitHub downloads have a 5-second connect, 6-second no-data read and 120-second overall bound including redirects. Two consecutive completed windows of at least five seconds below 128 KiB/s trigger a fresh download of the same release from Gitee. Gitee download bounds are 8-second connect, 12-second read and 240-second overall. Metadata failure checks the latest Gitee release. If GitHub already selected specific bytes, a download fallback checks the exact tag and APK name and retains the GitHub digest and size; it never silently substitutes Gitee's latest tag. If neither source can respond, or the mirror did not synchronize the chosen version, the app reports the condition and can be retried without losing settings.
+
+A Gitee release may omit size/digest/state fields. SHA256SUMS binds each formal APK name to its 64-character SHA-256. As compatibility for legacy single-APK mirrors including 2.5.15, a single formal APK with a single full SHA-256 line in the release body may supply that digest. Unknown metadata size is bounded to 512 MiB; the actual bytes must match the digest, content length if provided, current installed package ID/signers, version greater than installed, declared version and exact compatible ABI. A corrupt or foreign-signed payload cannot become an installable cache. Android shows the installation confirmation. Cancellation aborts the active HTTP call and removes partial downloads.
+
+## Publish both releases from one source and one signing operation
+
+1. Commit and push the exact formal source/version to GitHub main. Wait for the standard Android Build workflow, including the update-policy/channel tests, Lint and R8 ARM64 build.
+2. Download that exact commit's unsigned-arm64-build artifact. Validate its GitHub artifact SHA-256 and formal package/version/ABI. Locally sign its APK once with the existing private release certificate, using scripts/sign-release.ps1 and scripts/verify_release.py. Do not upload a signing key, passwords or tokens. Keep the resulting formal APK and SHA256SUMS.
+3. Publish the GitHub stable release using scripts/publish-release.ps1, with tag vVERSION pointing at the exact commit, formal APK and SHA256SUMS, and concise plain-text notes. Verify the public API and download. Do not recreate, re-sign or rebuild an APK for the mirror.
+4. Push the same commit and tag to the authorized Gitee repository using the maintainer's existing authenticated publishing session, normal fast-forward only. Check the remote main/tag refer to the same source commit. If a different history or tag exists, stop and reconcile with the maintainer; do not force-push.
+5. Create the stable Gitee release for that exact tag. Upload the same formal APK (same filename, byte-for-byte identical) and same SHA256SUMS. Use the same plain-text body; a single-APK release may also explicitly include the exact file size and SHA-256. Do not upload a QA APK or source archive in place of the executable. Both platforms generate source archives themselves.
+6. Without cookies or login, GET the Gitee latest API and exact tag API, confirm the release tag and formal download/checksum URLs. Follow HTTPS redirects to the exact Gitee repo attachment and foruda.gitee.com. Download and compare the APK SHA-256/size to the local signed file and GitHub; verify signature/package/version/ABI/16 KB again. Only then report both channels synchronized.
+
+The GitHub workflows run public verification. Automatic write access to Gitee would need a separate maintainer-authorized, least-privilege credential and a secret management decision; it is not assumed, embedded, or created by the Android client. Until expressly configured, use the authenticated maintainer session and the above same-APK procedure. There are no long-lived mirror credentials in the repository.
+
+2.5.15/code44 and older do not contain Gitee fallback. If GitHub is unavailable, perform the first 2.5.16 update by manually downloading the official, identical-signed Gitee APK and confirming Android's normal in-place upgrade. Do not uninstall or clear app data. Later versions automatically switch according to the dual-channel policy. A mirrored old version is not evidence that GitHub has no later release.

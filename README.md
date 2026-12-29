@@ -30,9 +30,15 @@ The ordinary release build is **unsigned**. The maintainer signs the final ZIP-a
 
 Official stable releases: https://github.com/yumjasper/YinMusic/releases
 
-The app checks stable releases for a greater Android versionCode in a matching ABI artifact. It validates GitHub's SHA-256 asset digest, downloaded APK's package, version and existing Android signing certificate before asking Android to install with the user's confirmation. Fresh installations check automatically on startup; previously saved preferences are respected, and the startup check can be switched off. Existing data is not cleared or migrated to a different app package.
+Public fallback mirror: https://gitee.com/yesterjunior/yinmusic/releases. See [dual release publication and verification](docs/RELEASE_MIRROR.md).
+
+The app checks stable releases for a greater Android versionCode in a matching ABI artifact. GitHub is preferred; bounded network failure/check timeout and persistently slow download fall back to Gitee. A download fallback pins the exact selected version and SHA-256, never a different mirror version. The updater validates the release asset digest or exact SHA256SUMS entry, downloaded APK's package, version and existing Android signing certificate before asking Android to install with the user's confirmation. Fresh installations check automatically on startup; previously saved preferences are respected, and the startup check can be switched off. Existing data is not cleared or migrated to a different app package.
 
 Fresh installations use the public default server unless an endpoint has already been saved; this configuration is materialized locally once and existing explicit custom settings (including an explicit offline setting) take precedence. A valid saved login token survives in-place updates; sign in manually when no account is authorized or the token expires. Local library playback does not require a remote login. Never enter credentials into bug reports or attach them to source contributions. Use HTTPS for Internet-facing servers.
+
+## Privacy and permissions
+
+The client notice is bundled inside the app and can be read offline under Settings → System → About → Privacy and permissions. See the exact packaged [privacy and permissions notice](app/src/main/assets/privacy/YinMusic-privacy.txt). Project support and issue reporting: https://github.com/yumjasper/YinMusic/issues. Do not include private account details, tokens or media in public reports. Package signing identity is separate from OEM developer/side-loading verification.
 
 ## License
 

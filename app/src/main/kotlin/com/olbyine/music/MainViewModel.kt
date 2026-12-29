@@ -2255,12 +2255,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (_updateBusy.value || !_updateChecking.compareAndSet(false, true)) return
         viewModelScope.launch {
             try {
-                val update = app.updateChecker.check()
+                var checkStatus = ""
+                val update = app.updateChecker.check { checkStatus = it }
                 _updateReady.value = false
                 _updateProgress.value = null
                 _updateStatus.value = ""
                 _appUpdate.value = update
-                if (manual && update == null) showMessage("已是最新版本")
+                if (manual && update == null) showMessage(if (checkStatus.startsWith("Gitee 镜像无较新版本")) checkStatus else "已是最新版本")
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -2282,7 +2283,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 if (!wasReady) {
                     _updateProgress.value = 0
-                    app.updateChecker.download(update) { progress -> _updateProgress.value = progress }
+                    app.updateChecker.download(update,
+                        progress = { if (_appUpdate.value === update) _updateProgress.value = it },
+                        status = { if (_appUpdate.value === update) _updateStatus.value = it },
+                    )
                     _updateReady.value = true
                     _updateStatus.value = "已通过 SHA-256、包名、版本、ABI 与签名校验"
                 } else if (!app.updateChecker.canInstall()) {

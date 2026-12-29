@@ -1361,6 +1361,7 @@ private val Credits = listOf(
 @Composable
 private fun AboutPage(state: MainUiState, viewModel: MainViewModel) {
     var licensesVisible by remember { mutableStateOf(false) }
+    var privacyVisible by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val update by viewModel.appUpdate.collectAsState()
     val checking by viewModel.updateChecking.collectAsState()
@@ -1373,13 +1374,19 @@ private fun AboutPage(state: MainUiState, viewModel: MainViewModel) {
         LinkRow(Icons.Rounded.Public, "YinMusic 项目源码", "GitHub · AGPL-3.0 对应源码") {
             runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/yumjasper/YinMusic")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         }
+        GroupDivider()
+        LinkRow(Icons.Rounded.Lock, "隐私与权限", "本地资料、联网服务、系统权限与更新方式") { privacyVisible = true }
+        GroupDivider()
+        LinkRow(Icons.AutoMirrored.Rounded.HelpOutline, "项目支持与反馈", "GitHub Issues · 请勿附带账号、口令或私人曲库") {
+            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/yumjasper/YinMusic/issues")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        }
     }
     SettingsGroup("更新") {
         SettingSwitch(
             Icons.Rounded.Refresh,
             "自动检测更新",
             if (com.olbyine.music.data.UpdateChecker.enabled)
-                "启动时自动检查官方 GitHub 稳定版本；下载安装需手动确认"
+                "启动时优先检查 GitHub；超时回退 Gitee，下载安装需手动确认"
             else "审核版本不接收正式发布渠道更新",
             state.settings.autoUpdateCheck,
         ) { viewModel.setAutoUpdateCheck(it) }
@@ -1413,6 +1420,22 @@ private fun AboutPage(state: MainUiState, viewModel: MainViewModel) {
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+    if (privacyVisible) {
+        val notice = remember(context) {
+            runCatching {
+                context.assets.open("privacy/YinMusic-privacy.txt").bufferedReader(Charsets.UTF_8).use { it.readText() }
+            }.getOrDefault("隐私说明暂时无法读取，请参考 YinMusic 官方项目源码中的隐私与权限说明。")
+        }
+        OlbyineDialog(
+            onDismissRequest = { privacyVisible = false },
+            title = "隐私与权限",
+            confirmButton = { GlassTextButton(onClick = { privacyVisible = false }) { Text("关闭") } },
+        ) {
+            Column(Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState())) {
+                Text(notice, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+            }
+        }
+    }
     if (licensesVisible) {
         val license = remember(context) {
             runCatching { context.assets.open("licenses/AGPL-3.0.txt").bufferedReader().use { it.readText() } }.getOrDefault("")
@@ -2360,10 +2383,12 @@ private fun AboutRow() {
         Column(Modifier.weight(1f)) {
             Text("YinMusic", style = MaterialTheme.typography.titleLarge)
             Text(
-                "版本 ${BuildConfig.VERSION_NAME} 正式版",
+                "版本 ${BuildConfig.VERSION_NAME}（${BuildConfig.VERSION_CODE}）",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Text(BuildConfig.APPLICATION_ID, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("发行项目：yumjasper/YinMusic", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         StyledIcon(Icons.Rounded.AutoAwesome, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary.copy(alpha = .7f))
     }

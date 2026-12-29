@@ -22,6 +22,8 @@ jobs:
           mkdir -p build/policy-tests
           javac -encoding UTF-8 -d build/policy-tests app/src/main/java/com/olbyine/music/data/YinReleaseAssetPolicy.java tests/YinReleaseAssetPolicyTest.java
           java -cp build/policy-tests YinReleaseAssetPolicyTest
+      - name: Test dual release network channels
+        run: bash tests/release/run-channel-tests.sh
       - name: Test configured account safety
         run: |
           mkdir -p build/account-tests
