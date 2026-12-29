@@ -187,7 +187,12 @@ public class PlayerService extends MediaBrowserService implements MediaPlayer.On
         }
         currentIndex = PlaybackSnapshot.restore(queue);
         position=pendingSeek=PlaybackSnapshot.position(currentSong());
-        loadArtwork(currentSong());
+        // A cold visible car binding only publishes standard media identity/state.
+        // Do not fetch remote artwork solely because the launcher opened the Activity.
+        Song restored=currentSong();
+        if (!CarUi.isEnabled(this) || restored != null && (restored.img.isEmpty()
+                || GrantedAudio.isSong(restored) || LocalImport.coverMatches(restored.img,restored.key())))
+            loadArtwork(restored);
         initMediaSession();
         updateMediaSessionState();
         if (CarUi.isEnabled(this)) VoiceRegistrar.forceRegister(this);
@@ -266,7 +271,9 @@ public class PlayerService extends MediaBrowserService implements MediaPlayer.On
         // Mobile media resumption is not a general-purpose private-library
         // browser. Preserve existing explicitly selected automotive behavior.
         CarControllerPolicy.Caller caller = CarControllerTrust.browserCaller(this, clientPackageName, clientUid);
-        if (!allowsBrowser(caller)) return null;
+        boolean allowed=allowsBrowser(caller);
+        if (CarUi.isEnabled(this)) Log.i("YinVehicleMedia", "Browser root caller="+caller.name()+" accepted="+allowed);
+        if (!allowed) return null;
         return new BrowserRoot(BROWSE_ROOT, null);
     }
 
@@ -1469,7 +1476,9 @@ public class PlayerService extends MediaBrowserService implements MediaPlayer.On
 
                 @Override
                 public void onPlayFromSearch(String query, android.os.Bundle extras) {
-                    if (!allowsController(CarControllerPolicy.Operation.SEARCH)) return;
+                    boolean allowed=allowsController(CarControllerPolicy.Operation.SEARCH);
+                    if (CarUi.isEnabled(PlayerService.this)) Log.i("YinVehicleMedia", "MediaSession search accepted="+allowed);
+                    if (!allowed) return;
                     String q = query == null ? "" : query;
                     String artist = extras == null ? "" : extras.getString("android.intent.extra.artist", "");
                     String title = extras == null ? "" : extras.getString("android.intent.extra.title", "");
@@ -1537,7 +1546,8 @@ public class PlayerService extends MediaBrowserService implements MediaPlayer.On
                         .setState(stoppedByRequest ? PlaybackState.STATE_STOPPED : PlaybackState.STATE_NONE,
                                 0, 0f, SystemClock.elapsedRealtime())
                         .build());
-                if (!car || stoppedByRequest) mediaSession.setActive(false);
+                // An existing idle bound service can enter car mode without creating a second session.
+                mediaSession.setActive(car && !stoppedByRequest);
             } catch (Throwable ignored) {}
             return;
         }

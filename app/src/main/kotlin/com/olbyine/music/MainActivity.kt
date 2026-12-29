@@ -7,19 +7,51 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.olbyine.music.data.SpotifyRepository
+import com.olbyine.music.data.YinMediaPreferences
+import com.olbyine.music.playback.VehicleMediaSourceBinding
 import com.olbyine.music.ui.OlbyineApp
 import com.olbyine.music.ui.OlbyineTheme
 
 class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModels()
+    private var uiStarted = false
+    private val vehicleMedia by lazy {
+        VehicleMediaSourceBinding(this) {
+            // The bind created/restored the old service, not a new player.
+            // Refresh metadata only; do not resume or acquire audio focus here.
+            com.ttmusic.app.YinNativeBridge.refreshCarMode()
+            viewModel.refreshPlaybackSnapshot()
+        }
+    }
+
+    private fun updateVehicleMediaBinding() {
+        vehicleMedia.update(uiStarted && !isFinishing, com.ttmusic.app.YinNativeBridge.carEnabled(this))
+    }
+
+    override fun onStart() {
+        super.onStart()
+        uiStarted = true
+        updateVehicleMediaBinding()
+    }
+
+    override fun onStop() {
+        uiStarted = false
+        vehicleMedia.disconnect()
+        super.onStop()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         inMultiWindow.value = isInMultiWindowMode
+        if (com.ttmusic.app.YinNativeBridge.carEnabled(this))
+            android.util.Log.i("YinVehicleMedia", "Host initial multi-window: " + isInMultiWindowMode)
         addOnMultiWindowModeChangedListener { info ->
             inMultiWindow.value = info.isInMultiWindowMode
+            if (com.ttmusic.app.YinNativeBridge.carEnabled(this))
+                android.util.Log.i("YinVehicleMedia", "Host multi-window changed: " + info.isInMultiWindowMode)
         }
         if (savedInstanceState == null && opensTvScreen(intent)) {
             startActivity(Intent(this, TvActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -31,6 +63,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             val lyrics by viewModel.parsedLyrics.collectAsStateWithLifecycle()
+            val vehicleMode by YinMediaPreferences.carMode.collectAsStateWithLifecycle()
+            LaunchedEffect(vehicleMode) { updateVehicleMediaBinding() }
             OlbyineTheme(
                 themeMode = state.settings.themeMode,
                 artworkColors = state.artworkColors.takeIf { state.currentTrack?.let{track->!track.coverPath.isNullOrBlank()||!track.artworkUrl.isNullOrBlank()} == true },
@@ -65,6 +99,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        updateVehicleMediaBinding()
         // The vehicle has the same singleTask player as the handset. Restore
         // media state only, never start a second activity or a second queue.
         com.ttmusic.app.YinNativeBridge.onUiForeground(this)

@@ -108,6 +108,7 @@ public class VoiceReceiver extends BroadcastReceiver {
         // An older OEM protocol or missing sender is not proof of any trusted origin.
         if (Build.VERSION.SDK_INT < 34) {
             Log.d("TTMusicVoice", "Private voice broadcast not authenticated on this platform");
+            Log.i("YinVehicleMedia", "Private voice rejected: sender API unavailable");
             return false;
         }
         try {
@@ -117,9 +118,11 @@ public class VoiceReceiver extends BroadcastReceiver {
             boolean allowed = CarControllerPolicy.allowsPrivateBydBroadcast(caller, true, true,
                     uid >= 0, true);
             if (!allowed) Log.w("TTMusicVoice", "Rejected unauthenticated private voice broadcast");
+            Log.i("YinVehicleMedia", "Private voice sender class="+caller.name()+" accepted="+allowed);
             return allowed;
         } catch (RuntimeException unavailable) {
             Log.w("TTMusicVoice", "Private voice sender identity unavailable");
+            Log.i("YinVehicleMedia", "Private voice rejected: sender identity unavailable");
             return false;
         }
     }

@@ -71,7 +71,8 @@ public final class VoiceRegistrar {
             intent.putExtra("EXTRA_SERVICE_NAME",
                     app.getPackageName() + "/com.ttmusic.app.PlayerService");
             app.sendBroadcast(intent);
-            Log.d(TAG, "已向小迪注册音乐应用: " + app.getPackageName());
+            Log.d(TAG, "已发送小迪音乐源注册请求（未收到系统确认）");
+            Log.i("YinVehicleMedia", "Private source registration request sent; no OEM acknowledgement");
         } catch (Throwable t) {
             Log.w(TAG, "向小迪注册失败", t);
         }
