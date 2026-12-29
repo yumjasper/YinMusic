@@ -53,16 +53,30 @@ public final class ImageLoader {
         loadArtwork(iv,url,sizePx,null,null,ready);
     }
     static void loadSong(final ImageView iv,Song song,int sizePx){
+        loadSongArtwork(iv,song,sizePx,null,null);
+    }
+    /** A SAF image can only be resolved from the actual authenticated Song.
+     * Keep the same request gate, player generation guard and wash callback. */
+    static void loadSongArtwork(final ImageView iv,Song song,int sizePx,
+                                BooleanSupplier stillValid,Consumer<Bitmap> ready){
         if(GrantedAudio.isSong(song)&&iv!=null){
             final Object token=GATE.begin(iv);
+            if(!GATE.current(iv,token,stillValid))return;
             placeholder(iv);
+            if(ready!=null)ready.accept(null);
             App.bg(()->{
                 Bitmap art=GrantedAudio.bitmap(iv.getContext().getApplicationContext(),song,sizePx);
-                App.ui(()->{if(GATE.current(iv,token,null)&&art!=null)apply(iv,art);});
+                App.ui(()->{
+                    if(!GATE.current(iv,token,stillValid)){
+                        if(art!=null&&!art.isRecycled())art.recycle();return;
+                    }
+                    if(art!=null)apply(iv,art);
+                    if(ready!=null)ready.accept(art);
+                });
             });
             return;
         }
-        loadArtwork(iv,song==null?"":song.img,sizePx,song==null?null:song.key(),null,null);
+        loadArtwork(iv,song==null?"":song.img,sizePx,song==null?null:song.key(),stillValid,ready);
     }
     /** Player passes current song identity and a guard which is evaluated before any visible or cached mutation. */
     static void loadArtwork(final ImageView iv,final String url,final int sizePx,String songIdentity,

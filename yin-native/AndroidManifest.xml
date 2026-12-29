@@ -10,6 +10,11 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
 
+    <!-- Android package-visibility access for verification of the existing DiLink protocol sender. -->
+    <queries>
+        <package android:name="com.byd.autovoice" />
+    </queries>
+
     <application
         android:name="com.ttmusic.app.App"
         android:allowBackup="false"

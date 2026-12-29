@@ -77,6 +77,9 @@ class OlbyineApplication : com.ttmusic.app.App() {
         artworkCacheDir = java.io.File(cacheDir, "remote-art").apply { mkdirs() }
         if (Application.getProcessName() != packageName) return
         musicLibrary = MusicLibraryRepository(this)
+        // Persistent local-library resolver is ready before native/Compose
+        // playback can restore its previous SAF queue (including car mode).
+        com.ttmusic.app.YinNativeBridge.setGrantedMediaSource(musicLibrary::grantedMedia)
         settings = SettingsRepository(this)
         com.olbyine.music.data.NetworkState.start(this)
         appleMusic = AppleMusicClient(this)

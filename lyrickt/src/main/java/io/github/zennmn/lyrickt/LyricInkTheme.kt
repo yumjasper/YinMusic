@@ -15,6 +15,8 @@ import kotlin.math.roundToInt
 
 /** Host-owned artwork and font selection for a lyric row. */
 public interface LyricInkTheme {
+    /** Full-screen lyric reader may opt in; other hosts retain original ink. */
+    public val focusStyle: LyricFocusStyle? get() = null
     public fun typeface(
         context: Context,
         sizeSp: Float,

@@ -184,14 +184,40 @@ fun OlbyineApp(state: MainUiState, lyrics: LyricsDocument, viewModel: MainViewMo
     haptics.areas = state.settings.hapticAreas
     val nativeMotion by com.olbyine.music.data.YinMediaPreferences.motion.collectAsState()
     val systemReduceMotion = rememberSystemReduceMotion()
-    val reduceMotion = systemReduceMotion || !nativeMotion
-    val isTv = rememberIsTv()
+    val carMode by com.olbyine.music.data.YinMediaPreferences.carMode.collectAsState()
+    val config = androidx.compose.ui.platform.LocalConfiguration.current
+    val car = remember(context, carMode, config.uiMode) { com.ttmusic.app.YinNativeBridge.carEnabled(context) }
+    // A mounted display never needs accelerometer-driven highlights. Avoid
+    // sensor callbacks and decorative animation pressure at task re-entry,
+    // without changing any saved phone settings or the playback clock.
+    val reduceMotion = car || systemReduceMotion || !nativeMotion
+    val isTv = rememberIsTv() && !car
+    // Bound magnification by the available window, including narrow OEM split panes.
+    // Keep the physical metrics unchanged outside this composition.
+    val base = LocalDensity.current
+    val scale = if (car) minOf(1.35f, config.screenWidthDp / 360f, config.screenHeightDp / 450f).coerceAtLeast(1f) else 1f
+    val metrics = remember(base, scale) {
+        if (scale == 1f) base else androidx.compose.ui.unit.Density(base.density * scale, base.fontScale)
+    }
+    val viewport = remember(config, scale) {
+        if (scale == 1f) config else android.content.res.Configuration(config).apply {
+            screenWidthDp = (config.screenWidthDp / scale).toInt()
+            screenHeightDp = (config.screenHeightDp / scale).toInt()
+            smallestScreenWidthDp = (config.smallestScreenWidthDp / scale).toInt()
+            densityDpi = (config.densityDpi * scale).toInt()
+        }
+    }
+    val vehicleSplit = car && (context.findActivity() as? com.olbyine.music.MainActivity)?.inMultiWindow?.value == true
     CompositionLocalProvider(
+        LocalCarLayout provides car,
+        LocalVehicleSplit provides vehicleSplit,
+        LocalDensity provides metrics,
+        androidx.compose.ui.platform.LocalConfiguration provides viewport,
         LocalIsTv provides isTv,
         LocalStyleSpec provides remember(state.settings.uiStyle) { styleSpecOf(state.settings.uiStyle) },
         LocalHaptics provides haptics,
         LocalGlassTuning provides state.settings.glassTuning,
-        LocalYinOptics provides state.settings.liquidGlassEnabled,
+        LocalYinOptics provides (!car && state.settings.liquidGlassEnabled),
         LocalReduceMotion provides reduceMotion,
         LocalPlayerFx provides state.settings.playerFx,
         LocalPlayerButtons provides state.settings.playerButtons,
@@ -205,6 +231,8 @@ fun OlbyineApp(state: MainUiState, lyrics: LyricsDocument, viewModel: MainViewMo
 @Composable
 private fun OlbyineAppContent(state: MainUiState, lyrics: LyricsDocument, viewModel: MainViewModel) {
     val context = LocalContext.current
+    val car = LocalCarLayout.current
+    val playerArtworkAllowed = com.olbyine.music.VehiclePlayerPolicy.allowsArtwork(car)
     val yinMotion by com.olbyine.music.data.YinMediaPreferences.motion.collectAsState()
     val yinQuality by com.olbyine.music.data.YinMediaPreferences.quality.collectAsState()
     // 先算好作曲人别名，播放页点作曲人时也按主名字找
@@ -293,7 +321,7 @@ private fun OlbyineAppContent(state: MainUiState, lyrics: LyricsDocument, viewMo
     val playerOpen = state.destination == AppDestination.NOW_PLAYING
     val fullscreenMode = state.settings.playerFullscreen
     val portrait = androidx.compose.ui.platform.LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT
-    val fullscreenActive = playerOpen && when (fullscreenMode) {
+    val fullscreenActive = !LocalCarLayout.current && playerOpen && when (fullscreenMode) {
         "portrait" -> portrait
         "landscape" -> !portrait
         "always" -> true
@@ -343,18 +371,18 @@ private fun OlbyineAppContent(state: MainUiState, lyrics: LyricsDocument, viewMo
     }
     val sheet = rememberSpringValue(if (playerOpen) 1f else 0f)
     var infoVisible by rememberSaveable { mutableStateOf(false) }
-    val pageTarget = when {
-        state.lyricsVisible -> 1f
-        infoVisible -> -1f
-        else -> 0f
-    }
+    val pageTarget = com.olbyine.music.VehiclePlayerPolicy.page(car, when {
+        state.lyricsVisible -> 1
+        infoVisible -> -1
+        else -> 0
+    }).toFloat()
     val pager = rememberSpringValue(pageTarget)
     val playerBackdrop = rememberBackdropSource()
     val metadataMatch by viewModel.metadataMatch.collectAsState()
     val metadataRevision by viewModel.metadataRevision.collectAsState()
     val playlistImport by viewModel.playlistImport.collectAsState()
     val basePopups = rememberGlassPopupHostState()
-    val motionArtwork by viewModel.motionArtwork.collectAsState()
+    val motionArtwork = if (playerArtworkAllowed) viewModel.motionArtwork.collectAsState().value else null
     val appleSettings by viewModel.appleMusicSettings.collectAsState()
     val usbDriver by viewModel.usbDriverState.collectAsState()
     val neteaseState by viewModel.neteaseState.collectAsState()
@@ -478,7 +506,20 @@ private fun OlbyineAppContent(state: MainUiState, lyrics: LyricsDocument, viewMo
     }
     val libraryNav = rememberLibraryNav(state.libraryFilter == com.olbyine.music.LibraryFilter.FAVORITES, state.settings.startLibrarySection)
     val configuration = androidx.compose.ui.platform.LocalConfiguration.current
-    val appLayout = AppLayout.of(state.settings.layoutMode, configuration.screenWidthDp, configuration.screenHeightDp, configuration.smallestScreenWidthDp)
+    val vehicleSplit = LocalVehicleSplit.current
+    val appLayout = AppLayout.of(if (LocalCarLayout.current) "car" else state.settings.layoutMode, configuration.screenWidthDp, configuration.screenHeightDp, configuration.smallestScreenWidthDp)
+        .let { if (car) it.copy(splitPlayer = false) else it }
+    // A split episode opens lyrics exactly once, including asynchronously
+    // restored queues. The user may subsequently browse or close lyrics.
+    val splitLyricsEntry = remember { com.olbyine.music.VehicleLyricsEntryPolicy() }
+    val hasMedia = state.playback.isPlaying || state.queue.isNotEmpty()
+    val trackReady = state.currentTrack != null
+    LaunchedEffect(vehicleSplit, hasMedia, trackReady) {
+        if (splitLyricsEntry.shouldOpen(vehicleSplit, hasMedia, trackReady)) {
+            infoVisible = false
+            viewModel.showLyrics(true)
+        }
+    }
     val openLibrarySection: (LibrarySection) -> Unit = { item ->
         libraryNav.section = item
         libraryNav.albumKey = null
@@ -566,9 +607,16 @@ private fun OlbyineAppContent(state: MainUiState, lyrics: LyricsDocument, viewMo
         }
     }
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
-    androidx.compose.runtime.DisposableEffect(lifecycle) {
+    val destinationOpen by androidx.compose.runtime.rememberUpdatedState(playerOpen)
+    val destinationPage by androidx.compose.runtime.rememberUpdatedState(pageTarget)
+    androidx.compose.runtime.DisposableEffect(lifecycle, sheet, pager) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) viewModel.refreshExternalAccess()
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_PAUSE) {
+                // No pointer-up is guaranteed across home / window transitions.
+                if (sheet.dragging) sheet.snap(if (destinationOpen) 1f else 0f)
+                if (pager.dragging) pager.snap(destinationPage)
+            }
         }
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
@@ -578,15 +626,18 @@ private fun OlbyineAppContent(state: MainUiState, lyrics: LyricsDocument, viewMo
     }
     val shared = remember { SharedArtworkState() }
     val coverTrack = playerState.currentTrack
-    val playerCoverPath by androidx.compose.runtime.produceState(coverTrack?.coverPath, coverTrack?.id, coverTrack?.coverPath, coverTrack?.artworkUrl, coverTrack?.uri) {
-        value = withContext(Dispatchers.IO) {
-            resolvePlayerCover(coverTrack) { id, title, artist -> viewModel.kuwoCover(id, title, artist) }
+    val playerCoverPath = if (playerArtworkAllowed) {
+        val path by androidx.compose.runtime.produceState(coverTrack?.coverPath, coverTrack?.id, coverTrack?.coverPath, coverTrack?.artworkUrl, coverTrack?.uri) {
+            value = withContext(Dispatchers.IO) {
+                resolvePlayerCover(coverTrack) { id, title, artist -> viewModel.kuwoCover(id, title, artist) }
+            }
         }
-    }
+        path
+    } else null
     // 全屏封面：切歌后提前算底色、解码大图，展开播放页时不会先黑一下再出封面
-    androidx.compose.runtime.LaunchedEffect(coverTrack?.id, playerCoverPath, state.settings.fullScreenCover) {
+    androidx.compose.runtime.LaunchedEffect(coverTrack?.id, playerCoverPath, state.settings.fullScreenCover, playerArtworkAllowed) {
         val warm = coverTrack ?: return@LaunchedEffect
-        if (!state.settings.fullScreenCover) return@LaunchedEffect
+        if (!playerArtworkAllowed || !state.settings.fullScreenCover) return@LaunchedEffect
         runCatching { prewarmFullCover(context, playerCoverPath?.let { warm.copy(coverPath = it) } ?: warm) }
     }
     val lxFavLive = viewModel.lxFavorites.collectAsState().value
@@ -672,7 +723,14 @@ private fun OlbyineAppContent(state: MainUiState, lyrics: LyricsDocument, viewMo
     LaunchedEffect(state.libraryLoaded, neteaseSignedIn) {
         if (state.libraryLoaded && neteaseSignedIn) viewModel.startComposerEnrichment()
     }
-    LaunchedEffect(playerOpen) {
+    val directOpen = LocalCarLayout.current
+    LaunchedEffect(playerOpen, directOpen) {
+        if (directOpen) {
+            // A tap is navigation, not a request to wait for shared artwork.
+            launchBounds = null
+            sheet.snap(if (playerOpen) 1f else 0f)
+            return@LaunchedEffect
+        }
         if (playerOpen && sheet.value < .01f && !sheet.dragging && launchBounds == null) {
             val pressed = AppTouchOrigin.bounds?.takeIf {
                 android.os.SystemClock.uptimeMillis() - AppTouchOrigin.boundsAt < 3_000 && it.width > 4f && it.height > 4f
@@ -686,7 +744,11 @@ private fun OlbyineAppContent(state: MainUiState, lyrics: LyricsDocument, viewMo
         if (!sheet.dragging && sheet.target != target) {
             if (target == 1f && sheet.value < .001f) {
                 sheet.prepare(target)
-                snapshotFlow { shared.ready && (playerState.currentTrack == null || shared.bounds != null) }.first { it }
+                // Artwork is optional. A missing/relocated cover must not
+                // leave an invisible prepared sheet intercepting mini taps.
+                kotlinx.coroutines.withTimeoutOrNull(400L) {
+                    snapshotFlow { shared.ready && (playerState.currentTrack == null || shared.bounds != null) }.first { it }
+                }
                 androidx.compose.runtime.withFrameNanos { }
                 androidx.compose.runtime.withFrameNanos { }
             }
@@ -694,9 +756,13 @@ private fun OlbyineAppContent(state: MainUiState, lyrics: LyricsDocument, viewMo
         }
     }
     LaunchedEffect(playerState.currentTrack?.id) { if (playerState.currentTrack == null) infoVisible = false }
-    LaunchedEffect(pageTarget) {
+    LaunchedEffect(pageTarget, directOpen) {
         val target = pageTarget
         if (pager.dragging || pager.target == target) return@LaunchedEffect
+        if (directOpen) {
+            pager.snap(target)
+            return@LaunchedEffect
+        }
         if (target == 0f && sheet.target == 0f) {
             snapshotFlow { sheet.value <= 0.001f || sheet.target == 1f }.first { it }
             if (sheet.target == 1f) pager.settle(0f) else pager.snap(0f)
@@ -759,6 +825,7 @@ private fun OlbyineAppContent(state: MainUiState, lyrics: LyricsDocument, viewMo
     androidx.compose.runtime.key(playerOpen || state.lyricsVisible) {
         BackHandler(enabled = playerOpen || state.lyricsVisible) {
             when {
+                car -> viewModel.collapseNowPlaying()
                 state.lyricsVisible -> viewModel.showLyrics(false)
                 infoVisible -> infoVisible = false
                 else -> viewModel.collapseNowPlaying()
@@ -1440,7 +1507,7 @@ private fun OlbyineAppContent(state: MainUiState, lyrics: LyricsDocument, viewMo
         if (sheetComposed) {
             val track = playerState.currentTrack
             val setPage: (Int) -> Unit = { requested ->
-                val page = if (appLayout.splitPlayer && requested == 1) 0 else requested
+                val page = com.olbyine.music.VehiclePlayerPolicy.page(car, if (appLayout.splitPlayer && requested == 1) 0 else requested)
                 infoVisible = page == -1
                 if (state.lyricsVisible != (page == 1)) viewModel.showLyrics(page == 1)
             }
@@ -1494,7 +1561,7 @@ private fun OlbyineAppContent(state: MainUiState, lyrics: LyricsDocument, viewMo
                 val playerPopupStyle = popupGlassStyle(state.settings.glassPopups, state.settings.glassBlur)
                 // 自定义播放页是整页不透明的设计画布：停在播放页时，底下的流光背景 / 动态封面视频完全看不见，
                 // 不画也不跑（滑到歌词页时立刻恢复，从停下的地方接着动）
-                val customPlayerOn = state.settings.playerDesignId.isNotBlank() && track != null && !listening
+                val customPlayerOn = !car && state.settings.playerDesignId.isNotBlank() && track != null && !listening
                 val customCovers by remember(customPlayerOn) {
                     derivedStateOf { customPlayerOn && kotlin.math.abs(pager.value) < 0.001f && !pager.dragging }
                 }
@@ -1504,7 +1571,8 @@ private fun OlbyineAppContent(state: MainUiState, lyrics: LyricsDocument, viewMo
                     collapsedBounds = collapsedBounds,
                     collapsedArtworkBounds = { miniArtBounds },
                     collapsedCorner = if (materialStyle) 16.dp * (1f - miniDockJoin) else MiniCorner,
-                    lyricsAvailable = track != null && !appLayout.splitPlayer,
+                    lyricsAvailable = !car && track != null && !appLayout.splitPlayer,
+                    lyricsOnly = car,
                     shared = shared,
                     onSheetReleased = { open, velocity ->
                         haptics.light(com.olbyine.music.data.HapticArea.GESTURES)
@@ -1534,11 +1602,11 @@ private fun OlbyineAppContent(state: MainUiState, lyrics: LyricsDocument, viewMo
                                 )
                             } else if (playerBackgroundEnabled && track != null) {
                                 FlowingBackground(
-                                    coverPath = playerCoverPath,
+                                    coverPath = if (car) null else playerCoverPath,
                                     seed = track.id,
                                     fallbackColors = if(playerCoverPath!=null)playerState.artworkColors else listOf(0xFF243C52.toInt(),0xFF5A778D.toInt(),0xFF34536B.toInt(),0xFF152B3A.toInt()),
                                     modifier = Modifier.fillMaxSize(),
-                                    beatReactive = state.settings.beatPulse && !listening,
+                                    beatReactive = !car && state.settings.beatPulse && !listening,
                                     style = state.settings.backgroundStyle,
                                 )
                                 val tall = motionPresentation?.background
@@ -1600,7 +1668,7 @@ private fun OlbyineAppContent(state: MainUiState, lyrics: LyricsDocument, viewMo
                             }
                         }
                     },
-                    artwork = if (track != null) {
+                    artwork = if (playerArtworkAllowed && track != null) {
                         { TrackArtwork(track.copy(coverPath = playerCoverPath ?: track.coverPath), Modifier.fillMaxSize(), corner = 0.dp, decodeEdge = LARGE_COVER_EDGE) }
                     } else null,
                     playerPage = {
@@ -1733,13 +1801,13 @@ private fun OlbyineAppContent(state: MainUiState, lyrics: LyricsDocument, viewMo
                         )
                         }
                     },
-                    lyricsPage = if (track != null && (lyricsWarm || lyricsShown || state.lyricsVisible || appLayout.splitPlayer)) {
+                    lyricsPage = if (track != null && (car || lyricsWarm || lyricsShown || state.lyricsVisible || appLayout.splitPlayer)) {
                         {
                             LyricsPage(
                                 track = track,
                                 document = playerLyrics,
                                 playback = playerState.playback,
-                                visible = lyricsShown || (appLayout.splitPlayer && sheetSettledOpen),
+                                visible = if (car) sheetSettledOpen else lyricsShown || (appLayout.splitPlayer && sheetSettledOpen),
                                 split = appLayout.splitPlayer,
                                 lineBlur = state.settings.lyricBlur,
                                 playedOpacity = state.settings.lyricPlayedOpacity,
@@ -1759,10 +1827,15 @@ private fun OlbyineAppContent(state: MainUiState, lyrics: LyricsDocument, viewMo
                                 inactiveOpacity = state.settings.lyricInactiveOpacity,
                                 offsetMs = state.settings.lyricOffsetMs,
                                 alignPosition = state.settings.lyricAlignPosition,
-                                onBack = { setPage(0) },
+                                onBack = { if (car) viewModel.collapseNowPlaying() else setPage(0) },
                                 onSeek = { position ->
                                     haptics.click(com.olbyine.music.data.HapticArea.LYRICS)
                                     seekTo(position)
+                                },
+                                onLyricJump = { position ->
+                                    haptics.click(com.olbyine.music.data.HapticArea.LYRICS)
+                                    if (listening) viewModel.externalSeek(position)
+                                    else viewModel.playLyricAt(track.id, position)
                                 },
                                 onImportLyrics = { openLyricsPicker(track.id) },
                                 onSearchLyrics = { source -> viewModel.searchOnlineLyrics(track, source) },
@@ -1785,8 +1858,17 @@ private fun OlbyineAppContent(state: MainUiState, lyrics: LyricsDocument, viewMo
                                 } else null,
                             )
                         }
+                    } else if (car) {
+                        {
+                            Box(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), contentAlignment = Alignment.Center) {
+                                Text("暂无歌曲", style = MaterialTheme.typography.titleLarge)
+                                Box(Modifier.align(Alignment.TopStart).padding(8.dp)) {
+                                    PillButton("返回", { viewModel.collapseNowPlaying() }, style = PillStyle.TONAL)
+                                }
+                            }
+                        }
                     } else null,
-                    infoPage = if (track != null && (infoShown || infoVisible) && track.id.startsWith("sc:")) {
+                    infoPage = if (com.olbyine.music.VehiclePlayerPolicy.allowsArtistPage(car) && track != null && (infoShown || infoVisible) && track.id.startsWith("sc:")) {
                         {
                             val scId = track.id.removePrefix("sc:").toLongOrNull() ?: 0L
                             ScTrackInfoPage(
@@ -1803,7 +1885,7 @@ private fun OlbyineAppContent(state: MainUiState, lyrics: LyricsDocument, viewMo
                                 onComments = { scCommentsFor = scId to track.title },
                             )
                         }
-                    } else if (track != null && (infoShown || infoVisible)) {
+                    } else if (com.olbyine.music.VehiclePlayerPolicy.allowsArtistPage(car) && track != null && (infoShown || infoVisible)) {
                         {
                             ArtistAlbumPage(
                                 track = track,
@@ -1870,7 +1952,7 @@ private fun OlbyineAppContent(state: MainUiState, lyrics: LyricsDocument, viewMo
                                 },
                             )
                         }
-                    } else if (track != null) {
+                    } else if (!car && track != null) {
                         {}
                     } else null,
                     gesturesEnabled = { playerPopups.shown == null && !queueOpen },
@@ -1899,7 +1981,7 @@ private fun OlbyineAppContent(state: MainUiState, lyrics: LyricsDocument, viewMo
                                         target.id.startsWith("sc:") -> target.id.removePrefix("sc:").toLongOrNull()?.let { openScComments(it, target.title) }
                                     }
                                 },
-                                artist = { target ->
+                                artist = if (car) null else { target ->
                                     queueOpen = false
                                     if (target.id.startsWith("ncm:")) {
                                         appScope.launch {
@@ -1921,7 +2003,7 @@ private fun OlbyineAppContent(state: MainUiState, lyrics: LyricsDocument, viewMo
                                         viewModel.openAlbumOf(target)
                                     }
                                 },
-                                mv = { target ->
+                                mv = if (car) null else { target ->
                                     queueOpen = false
                                     appScope.launch {
                                         val mv = viewModel.neteaseMvOf(target)
@@ -1991,7 +2073,7 @@ private fun OlbyineAppContent(state: MainUiState, lyrics: LyricsDocument, viewMo
             )
         }
         CoverPreviewOverlay(
-            request = playerCoverPreview.takeIf { coverPreviewOpen },
+            request = playerCoverPreview.takeIf { coverPreviewOpen && playerArtworkAllowed },
             onDismiss = { coverPreviewOpen = false; playerCoverPreview = null },
             onMessage = viewModel::showMessage,
             saveToGallery = { ctx, bmp, name -> ShareCard.save(ctx, bmp, name) },
@@ -2962,7 +3044,7 @@ private fun MiniPlayer(
             playback = playback,
             lyric = lyric,
             clock = lyricClock,
-            showArtwork = true,
+            showArtwork = !LocalCarLayout.current,
             interactive = true,
             onToggle = onToggle,
             onNext = onNext,
@@ -3003,15 +3085,16 @@ internal fun MiniPlayerRow(
         val direction = rememberSkipDirection(playback.currentIndex, playback.mediaItemCount)
         val travel = skipDistance()
         val reduce = LocalReduceMotion.current
-        if (showArtwork) {
+        val car = LocalCarLayout.current
+        if (showArtwork && !car) {
             AnimatedContent(
                 targetState = track,
                 contentKey = { it.coverPath ?: it.artworkUrl ?: it.id },
                 transitionSpec = { skipTransition(direction, travel / 2, reduce) },
                 label = "mini-art",
             ) { shown -> TrackArtwork(shown, Modifier.size(MiniArtSize).onGloballyPositioned { artBounds(it.boundsInRoot()) }, corner = OlbyineTokens.Corner.thumb) }
-        } else Spacer(Modifier.size(MiniArtSize))
-        Spacer(Modifier.width(12.dp))
+        } else if (!car) Spacer(Modifier.size(MiniArtSize))
+        Spacer(Modifier.width(if (car) 8.dp else 12.dp))
         Column(Modifier.weight(1f)) {
             AnimatedContent(
                 targetState = track,

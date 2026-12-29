@@ -308,8 +308,9 @@ internal fun PlayerPage(
         }
     }
     BoxWithConstraints(Modifier.fillMaxSize().onGloballyPositioned { shared.pageCoordinates = it }) {
-        val shortLandscape = maxWidth > maxHeight && maxHeight < 500.dp
-        val fullCover = state.settings.fullScreenCover && maxHeight > maxWidth &&
+        val compactCar = compactVehiclePane(maxWidth, maxHeight)
+        val shortLandscape = compactCar || (maxWidth > maxHeight && maxHeight < 500.dp)
+        val fullCover = !compactCar && state.settings.fullScreenCover && maxHeight > maxWidth &&
             (listening == null || listening.access)
         val customPlayer = state.settings.playerDesignId.takeIf { it.isNotBlank() && track != null && listening == null }
         if (customPlayer != null && CustomPlayerPage(customPlayer, paused = !pageActive)) {
@@ -456,7 +457,8 @@ private fun PlayerBody(
     val glass = state.settings.playerGlassButtons && LocalStyleSpec.current.style != com.olbyine.music.data.UiStyle.MATERIAL
     androidx.compose.runtime.CompositionLocalProvider(LocalPlayerPageActive provides pageActive) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        if (!LocalAppLayout.current.splitPlayer && maxWidth > maxHeight && maxHeight < 460.dp) {
+        if (!LocalAppLayout.current.splitPlayer &&
+            (compactVehiclePane(maxWidth, maxHeight) || (maxWidth > maxHeight && maxHeight < 460.dp))) {
             LandscapePlayerBody(
                 state, track, listening, maxHeight, shared, glass, onTogglePlay, onPrevious, onNext, onSeek, onLyrics,
                 onFavorite, onComposer, onModeButton, onOpenLibrary, onRevealInLibrary, onQueue, onListening, onOpenExternalApp, onTransition, menu,
@@ -723,8 +725,11 @@ private fun LandscapeTransport(
     val showNext = !roomLocked && playerButton(com.olbyine.music.data.PlayerButtons.NEXT)
     val showMode = modeEnabled && playerButton(com.olbyine.music.data.PlayerButtons.MODE)
     val showFolder = playerButton(com.olbyine.music.data.PlayerButtons.FOLDER)
-    Box(Modifier.fillMaxWidth().padding(vertical = 4.dp), contentAlignment = Alignment.Center) {
-        if (showMode) {
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(vertical = 4.dp), contentAlignment = Alignment.Center) {
+        // In a half-width car window, the edge actions used to cover the
+        // previous/next targets. Keep the transport cluster unobstructed.
+        val roomForSides = maxWidth >= playSize * 3.08f + 104.dp
+        if (showMode && roomForSides) {
             Box(Modifier.align(Alignment.CenterStart)) { ModeButton(playback.playMode(), glass, onModeButton) }
         }
         Row(
@@ -751,7 +756,7 @@ private fun LandscapeTransport(
                     size = playSize * .86f, iconSize = playSize * .46f, tint = ink, surface = true)
             }
         }
-        if (showFolder) {
+        if (showFolder && roomForSides) {
             Box(Modifier.align(Alignment.CenterEnd)) {
                 SideGlyph(Icons.Rounded.FolderOpen, LocalPlayerFolderLabel.current, onRevealInLibrary, glass, enabled = folderEnabled)
             }
@@ -784,6 +789,13 @@ internal fun PlayerTopBar(eyebrow: String, title: String, modifier: Modifier = M
             )
         }
     }
+}
+
+// A half-width car pane can be slightly taller than wide once the window
+// header is gone. Keep the cover and controls side by side without a spacer.
+@Composable
+internal fun compactVehiclePane(width: Dp, height: Dp): Boolean {
+    return LocalVehicleSplit.current && width >= 440.dp && width * 1.2f >= height
 }
 
 @Composable
@@ -2021,8 +2033,10 @@ internal fun QueueSheet(
                         }
                     }
                     Spacer(Modifier.width(8.dp))
-                    TrackArtwork(track, Modifier.size(44.dp), OlbyineTokens.Corner.thumb)
-                    Spacer(Modifier.width(12.dp))
+                    if (!LocalCarLayout.current) {
+                        TrackArtwork(track, Modifier.size(44.dp), OlbyineTokens.Corner.thumb)
+                        Spacer(Modifier.width(12.dp))
+                    }
                     Column(Modifier.weight(1f)) {
                         Text(
                             track.title,

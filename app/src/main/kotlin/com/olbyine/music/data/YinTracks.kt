@@ -14,7 +14,10 @@ internal object YinTracks {
     private val byId=ConcurrentHashMap<String,Song>()
     private val preferred=ConcurrentHashMap<String,Track>()
     private fun nativeId(song:Song)="yin:"+song.key()
-    fun native(track:Track):Song?=byId[track.id]
+    fun native(track:Track):Song?=byId[track.id]?.takeIf { song ->
+        !YinNativeBridge.isGrantedAudio(song) ||
+            (song.raw.optString("olbyTrackId")==track.id && song.raw.optString("safUri")==track.uri)
+    }
     fun lookup(id:String):Track?=byId[id]?.let { preferred[it.key()] }
     fun register(context:Context,song:Song,original:Track?=null):Track {
         val old=original?:preferred[song.key()]
@@ -34,7 +37,7 @@ internal object YinTracks {
         preferred[song.key()]=track;byId[track.id]=song;byId[nativeId(song)]=song;return track
     }
     suspend fun resolve(context:Context,track:Track,permissionSnapshot:List<android.content.UriPermission> = YinNativeBridge.persistedAudioGrants(context)):Song=withContext(Dispatchers.IO){
-        native(track)?.let { return@withContext it }
+        native(track)?.takeUnless(YinNativeBridge::isGrantedAudio)?.let { return@withContext it }
         if(track.cueStartMs>0L||track.cueEndMs>0L)error("YinMusic 播放服务暂未接入 CUE 分段，未播放整首替代")
         // The original Compose library obtained these content URIs using the
         // user's explicit Android SAF grant. Respect actual provider access.
@@ -55,7 +58,7 @@ internal object YinTracks {
         // A user's explicit private native-local override must outrank old
         // preferred Track/cache data. Other original lyrics remain untouched.
         val manualLocal=song.isDeviceLocal && YinNativeBridge.hasManualLocalLyrics(context,song)
-        if(!manualLocal && sourceTrack!=null && sourceTrack.hasLyrics){
+        if(!manualLocal && !YinNativeBridge.isGrantedAudio(song) && sourceTrack!=null && sourceTrack.hasLyrics){
             val lyricDocuments=buildMap {
                 sourceTrack.lyrics?.takeIf(String::isNotBlank)?.let { put("lrc",it) }
                 sourceTrack.wordLyrics?.takeIf(String::isNotBlank)?.let { words ->

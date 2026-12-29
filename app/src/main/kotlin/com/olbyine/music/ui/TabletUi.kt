@@ -71,7 +71,7 @@ internal data class AppLayout(val tablet: Boolean, val sidebarWidth: Dp, val com
                 else -> widthDp >= 600
             }
             if (!tablet) return Phone
-            val compact = widthDp < 600
+            val compact = widthDp < 600 || (mode == "car" && widthDp < 860)
             val phoneDevice = smallestWidthDp < 600
             return AppLayout(
                 tablet = true,
@@ -87,6 +87,9 @@ internal data class AppLayout(val tablet: Boolean, val sidebarWidth: Dp, val com
     }
 }
 
+internal val LocalCarLayout = compositionLocalOf { false }
+/** Actual host multi-window mode, not an inferred orientation or a requested mode. */
+internal val LocalVehicleSplit = compositionLocalOf { false }
 internal val LocalAppLayout = compositionLocalOf { AppLayout.Phone }
 
 private data class SidebarEntry(val key: String, val label: String, val icon: ImageVector)

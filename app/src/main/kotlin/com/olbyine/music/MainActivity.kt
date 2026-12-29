@@ -17,11 +17,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Preserve the previously tested large-target native car route when an
-        // actual detected vehicle or the user's own car mode requests it.
-        if(com.ttmusic.app.YinNativeBridge.carEnabled(this)){
-            startActivity(Intent().setClassName(packageName,"com.ttmusic.app.MainActivity").addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP))
-            finish();return
+        inMultiWindow.value = isInMultiWindowMode
+        addOnMultiWindowModeChangedListener { info ->
+            inMultiWindow.value = info.isInMultiWindowMode
         }
         if (savedInstanceState == null && opensTvScreen(intent)) {
             startActivity(Intent(this, TvActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -47,6 +45,8 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    internal val inMultiWindow = androidx.compose.runtime.mutableStateOf(false)
+
     override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent?): Boolean {
         if (com.olbyine.music.playback.usb.UsbAudioDriver.isReady) {
             when (keyCode) {
@@ -65,6 +65,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        // The vehicle has the same singleTask player as the handset. Restore
+        // media state only, never start a second activity or a second queue.
+        com.ttmusic.app.YinNativeBridge.onUiForeground(this)
+        viewModel.refreshPlaybackSnapshot()
         com.olbyine.music.playback.FloatingLyrics.appInFront = true
         com.olbyine.music.playback.FloatingLyrics.active?.refresh()
         com.olbyine.music.playback.usb.UsbAudioDriver.ensureAttached()
@@ -78,6 +82,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
         if (opensTvScreen(intent)) {
             startActivity(Intent(this, TvActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             return
@@ -90,7 +95,7 @@ class MainActivity : ComponentActivity() {
         if (intent?.getBooleanExtra(TvActivity.EXTRA_FULL_UI, false) == true) return false
         val action = intent?.action
         if (action != null && action != Intent.ACTION_MAIN && action != ACTION_OPEN_PLAYER) return false
-        return TvActivity.isTelevision(this)
+        return !com.ttmusic.app.YinNativeBridge.carEnabled(this) && TvActivity.isTelevision(this)
     }
 
     private fun handleRedirect(intent: Intent?) {

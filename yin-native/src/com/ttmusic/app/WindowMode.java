@@ -29,23 +29,9 @@ public final class WindowMode {
         return null;
     }
 
-    /**
-     * These entry points are called only from direct player-open UI actions.
-     * Android 12L+ permits a best-effort adjacent launch from fullscreen;
-     * older OEMs may support it, but no private method is invoked.
-     */
+    /** Internal player navigation must never create an adjacent task. */
     public static void startSplit(Activity activity, Intent intent) {
         if (activity == null || intent == null || activity.isFinishing()) return;
-        if (!isInMultiWindow(activity) && prefersSplit(activity) && Build.VERSION.SDK_INT >= 32) {
-            Intent adjacent = new Intent(intent).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
-                    | Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT);
-            try {
-                activity.startActivity(adjacent);
-                return; // OS may ignore the adjacency hint; do not relaunch.
-            } catch (RuntimeException unsupported) {
-                // Same-task normal launch remains available.
-            }
-        }
         activity.startActivity(intent);
     }
 

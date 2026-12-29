@@ -781,17 +781,10 @@ private fun AppearancePage(state: MainUiState, viewModel: MainViewModel, onPickB
 private fun PlayerSettingsPage(state: MainUiState, viewModel: MainViewModel, onOpenButtons: () -> Unit) {
     val settings = state.settings
     val yinCarMode by com.olbyine.music.data.YinMediaPreferences.carMode.collectAsState()
-    val yinContext=LocalContext.current
     SettingsGroup("车机模式") {
-        ChoiceRow(Icons.Rounded.DirectionsCar, "车机适配", "自动识别系统车载模式或手动启用；厂商语音与方向盘功能需真实车机支持。",
+        ChoiceRow(Icons.Rounded.DirectionsCar, "车机适配", "保留手机端页面与操作，放大触控区域，宽屏并排显示播放与歌词。车机语音及方向盘功能取决于系统支持。",
             com.olbyine.music.data.YinMediaPreferences.carOptions, yinCarMode,
-            { value ->
-                com.olbyine.music.data.YinMediaPreferences.carMode(value)
-                if(com.ttmusic.app.YinNativeBridge.carEnabled(yinContext)) {
-                    yinContext.startActivity(Intent().setClassName(yinContext.packageName,"com.ttmusic.app.MainActivity"))
-                    (yinContext as? android.app.Activity)?.finish()
-                }
-            })
+            com.olbyine.music.data.YinMediaPreferences::carMode)
         GroupDivider()
         SettingSwitch(Icons.Rounded.PlayArrow,"切回车机音乐时恢复播放","仅在车机焦点被其它应用抢占后，明确返回本应用时按原行为恢复；不因缩放窗口抢焦点。",
             settings.resumeAfterOtherApp,viewModel::setResumeAfterOtherApp)

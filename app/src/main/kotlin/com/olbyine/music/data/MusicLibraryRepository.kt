@@ -948,6 +948,7 @@ class MusicLibraryRepository(private val context: Context) {
                 arrayOf(id),
             )
             previous?.takeIf { it != file.absolutePath }?.let(::deleteUnusedCover)
+            com.ttmusic.app.YinNativeBridge.grantedMediaChanged(id)
             refreshLocked()
         }
     }
@@ -1769,6 +1770,7 @@ class MusicLibraryRepository(private val context: Context) {
         check(helper.writableDatabase.update(TABLE_TRACKS, values, "$COL_ID = ?", arrayOf(id)) == 1) {
             "歌曲不存在"
         }
+        com.ttmusic.app.YinNativeBridge.grantedMediaChanged(id)
     }
 
     private fun detectLyricsFormat(raw: String): String = when {
@@ -1934,6 +1936,30 @@ class MusicLibraryRepository(private val context: Context) {
         _streamedTracks.value = queryStreamed()
         _playlists.value = queryPlaylists()
         _lyricsRevision.value = _lyricsRevision.value + 1
+    }
+
+    /**
+     * Background native reader for the exact SAF document already checked by
+     * GrantedAudio. It deliberately does not use queryTracks()'s slim projection.
+     * The original database remains the only authoritative persistent source.
+     */
+    internal fun grantedMedia(trackId: String, exactDocumentUri: String, includeLyrics: Boolean): com.ttmusic.app.GrantedMediaData? {
+        if (trackId.isBlank() || !exactDocumentUri.startsWith("content://")) return null
+        return helper.readableDatabase.query(
+            TABLE_TRACKS,
+            if (includeLyrics) arrayOf(COL_COVER, COL_LYRICS, COL_WORD_LYRICS, COL_TRANSLATION_LYRICS, COL_ROMAN_LYRICS) else arrayOf(COL_COVER),
+            "$COL_ID = ? AND $COL_URI = ? AND $COL_STREAMED = 0 AND COALESCE($COL_CUE_START,0)=0 AND COALESCE($COL_CUE_END,0)=0",
+            arrayOf(trackId, exactDocumentUri),
+            null, null, null,
+        ).use { cursor ->
+            if (!cursor.moveToFirst()) null else com.ttmusic.app.GrantedMediaData(
+                cursor.getString(0),
+                if (includeLyrics) cursor.getString(1)?.let(LyricsParser::sanitize) else null,
+                if (includeLyrics) cursor.getString(2)?.let(LyricsParser::sanitize) else null,
+                if (includeLyrics) cursor.getString(3)?.let(LyricsParser::sanitize) else null,
+                if (includeLyrics) cursor.getString(4)?.let(LyricsParser::sanitize) else null,
+            )
+        }
     }
 
     suspend fun lyricsText(id: String): StoredLyricsText? = withContext(Dispatchers.IO) {

@@ -35,6 +35,16 @@ jobs:
           printf '%s  %s\n' '3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed' 'build/playlist-tests/json.jar' | sha256sum -c -
           javac -encoding UTF-8 -cp build/playlist-tests/json.jar -d build/playlist-tests yin-native/src/com/ttmusic/app/PlaylistResponse.java tests/playlist/src/com/ttmusic/app/PlaylistResponseTest.java
           java -cp build/playlist-tests:build/playlist-tests/json.jar com.ttmusic.app.PlaylistResponseTest
+      - name: Test vehicle navigation, geometry and controller policies
+        run: |
+          mkdir -p build/car-policy-tests
+          javac -encoding UTF-8 -d build/car-policy-tests app/src/main/java/com/olbyine/music/VehiclePlayerPolicy.java app/src/main/java/com/olbyine/music/VehicleLyricsEntryPolicy.java tests/car-ui/src/com/olbyine/music/VehiclePlayerPolicyTest.java tests/car-ui/src/com/olbyine/music/VehicleLyricsEntryPolicyTest.java yin-native/src/com/ttmusic/app/CarControllerPolicy.java tests/car-controller/src/com/ttmusic/app/CarControllerPolicyTest.java
+          java -cp build/car-policy-tests com.olbyine.music.VehiclePlayerPolicyTest
+          java -cp build/car-policy-tests com.olbyine.music.VehicleLyricsEntryPolicyTest
+          java -cp build/car-policy-tests com.ttmusic.app.CarControllerPolicyTest
+          python3 tests/car-ui/check_vehicle_reader_source.py
+          python3 tests/car-ui/check_lyrics_only_source.py
+          python3 tests/lyric-focus/check_shared_focus_source.py
       - name: Build unsigned ARM64 product
         run: ./gradlew --no-daemon :app:assembleRelease -PyinAbi=arm64-v8a --console=plain
       - uses: actions/upload-artifact@v4

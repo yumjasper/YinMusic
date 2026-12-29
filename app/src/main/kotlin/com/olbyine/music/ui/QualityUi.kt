@@ -101,7 +101,7 @@ internal fun QualityBadge(track: Track, shine: Modifier, extras: AudioInfoExtras
             }
             .padding(horizontal = 4.dp, vertical = 8.dp),
     ) {
-        Badge(if (yinRemote) "音质 $label" else label,
+        Badge(if (yinRemote && label != "音质") "音质 $label" else label,
             shine.glass(LocalPlayerBackdrop.current, playerButtonGlass(6.dp)),
             color = MaterialTheme.colorScheme.onBackground)
         if (picker != null) {

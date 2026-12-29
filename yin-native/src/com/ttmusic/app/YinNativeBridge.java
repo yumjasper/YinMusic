@@ -82,6 +82,19 @@ public final class YinNativeBridge {
         return GrantedAudio.register(c,uri,id,name,title,artist,album,durationMs,cover,permissions);
     }
     public static boolean isGrantedAudio(Song song){return GrantedAudio.isSong(song);}
+    /** App installs the original local library's exact-row resolver before creating playback. */
+    public interface GrantedMediaSource {
+        GrantedMediaData lookup(String originalTrackId,String exactDocumentUri,boolean includeLyrics)throws Exception;
+    }
+    public static void setGrantedMediaSource(GrantedMediaSource source){GrantedAudio.setOriginalSource(source);}
+    public static long grantedMediaRevision(Song song){return GrantedAudio.revision(song);}
+    public static void grantedMediaChanged(String originalTrackId){
+        GrantedAudio.changed(originalTrackId);
+        App.ui(()->{
+            PlayerService service=PlayerService.get();
+            if(service!=null)service.bridgeGrantedMediaChanged(originalTrackId);
+        });
+    }
     public static void cacheGrantedLyrics(Context c,Song song,Map<String,String> documents)throws Exception{
         if(!GrantedAudio.isSong(song)||documents.isEmpty())return;
         GrantedAudio.storeLyrics(c,song,documents);
@@ -121,6 +134,13 @@ public final class YinNativeBridge {
 
     // These call the already-existing YinMusic API only after an explicit UI user
     // action. No upstream Olbyine account/service initialization, no new source.
+    public static void onUiForeground(Context context){
+        main();
+        if(!CarUi.isEnabled(context))return;
+        VoiceRegistrar.forceRegister(context);
+        PlayerService service=PlayerService.get();
+        if(service!=null)service.resumeIfPausedByFocusLoss();
+    }
     public static boolean carEnabled(Context context){return CarUi.isEnabled(context);}
     public static String appearance(){return Prefs.get("uiAppearance","system");}
     public static boolean glassPreference(){return !"classic".equals(Prefs.get("systemSkin","glass"));}

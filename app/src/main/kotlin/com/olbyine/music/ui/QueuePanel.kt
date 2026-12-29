@@ -43,6 +43,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.lazy.LazyColumn
@@ -206,6 +208,11 @@ internal fun QueuePanel(
     val density = LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val panelHeight = maxHeight * .74f
+        val wideVehicle = LocalCarLayout.current && !LocalVehicleSplit.current && maxWidth > maxHeight
+        val navBottomDp = with(density) { WindowInsets.navigationBars.getBottom(this).toDp().value }
+        val panelWidth = com.olbyine.music.VehiclePlayerPolicy.queuePanelOuterWidthDp(
+            maxWidth.value, panelHeight.value, navBottomDp, wideVehicle
+        ).dp
         val panelPx = with(density) { panelHeight.toPx() }
         handoff[0] = panelPx + 40f
         Box(
@@ -218,6 +225,7 @@ internal fun QueuePanel(
         Box(
             Modifier
                 .align(Alignment.BottomCenter)
+                .then(if (wideVehicle) Modifier.widthIn(max = panelWidth) else Modifier)
                 .fillMaxWidth()
                 .height(panelHeight)
                 .navigationBarsPadding()
@@ -454,8 +462,10 @@ private fun QueueActionSheet(track: Track, current: Boolean, actions: QueueItemA
     GlassBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                TrackArtwork(track, Modifier.size(48.dp), 10.dp)
-                Spacer(Modifier.width(12.dp))
+                if (!LocalCarLayout.current) {
+                    TrackArtwork(track, Modifier.size(48.dp), 10.dp)
+                    Spacer(Modifier.width(12.dp))
+                }
                 Column(Modifier.weight(1f)) {
                     Text(track.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(track.artist, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -695,7 +705,12 @@ private fun QueueRowContent(
             .graphicsLayer { alpha = if (played) .84f else 1f },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(if (current) 54.dp else 46.dp)) {
+        if (LocalCarLayout.current) {
+            Box(Modifier.width(30.dp), contentAlignment = Alignment.Center) {
+                if (current) EqualizerBars(playing, MaterialTheme.colorScheme.primary, Modifier.size(16.dp))
+                else Text((index + 1).toString(), style = MaterialTheme.typography.labelMedium, color = queueInk)
+            }
+        } else Box(Modifier.size(if (current) 54.dp else 46.dp)) {
             TrackArtwork(track, Modifier.fillMaxSize(), 12.dp)
             if (current) {
                 Box(Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)).background(Color.Black.copy(alpha = .38f)), contentAlignment = Alignment.Center) {

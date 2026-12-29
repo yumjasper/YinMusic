@@ -2364,7 +2364,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             .distinctUntilChanged(),
         _externalLyrics,
         settingsRepository.settings,
-    ) { tracks, now, external, settings ->
+        com.olbyine.music.data.YinMediaPreferences.carMode,
+    ) { tracks, now, external, settings, _ ->
+        if (!VehiclePlayerPolicy.allowsArtwork(com.ttmusic.app.YinNativeBridge.carEnabled(app))) return@combine null
         if (!settings.motionCover && !settings.motionBackground) return@combine null
         if (external.visible) {
             external.nowPlaying?.let { MotionQuery(it.title, it.artist, it.album, it.durationMs) }
@@ -3009,6 +3011,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         playback.enqueue(tracks)
         showMessage(if (tracks.size == 1) "已加入播放列表" else "已加入 ${tracks.size} 首")
     }
+    fun refreshPlaybackSnapshot() = playback.refreshSnapshot()
+    fun playLyricAt(trackId: String, positionMs: Long) = playback.playLyricAt(trackId, positionMs)
     fun seekTo(positionMs: Long) = playback.seekTo(positionMs)
     fun cycleRepeatMode() = playback.cycleRepeatMode()
     fun toggleShuffle() = playback.toggleShuffle()
@@ -4630,7 +4634,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun observeArtworkColors() {
         viewModelScope.launch {
-            combine(library.tracks, playback.state, _externalLyrics, onlineTracks) { tracks, player, external, online ->
+            combine(library.tracks, playback.state, _externalLyrics, onlineTracks, com.olbyine.music.data.YinMediaPreferences.carMode) { tracks, player, external, online, _ ->
+                if (!VehiclePlayerPolicy.allowsArtwork(com.ttmusic.app.YinNativeBridge.carEnabled(app))) return@combine null
                 val listening = external.visible && external.nowPlaying != null
                 if (listening) {
                     external.nowPlaying?.let { ArtworkRequest(it.key, external.artworkPath) }
@@ -4647,7 +4652,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     ArtworkRequest(mediaId, path ?: url)
                 }
             }.distinctUntilChanged().collectLatest { artwork ->
-                artworkColors.value = artworkPaletteRepository.colorsFor(
+                artworkColors.value = if (!VehiclePlayerPolicy.allowsArtwork(com.ttmusic.app.YinNativeBridge.carEnabled(app))) {
+                    ArtworkPaletteRepository.DefaultColors
+                } else artworkPaletteRepository.colorsFor(
                     seed = artwork?.trackId,
                     coverPath = artwork?.coverPath,
                 )

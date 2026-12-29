@@ -53,8 +53,6 @@ public class PlayerActivity extends Activity {
     private LinearLayout canvasRoot;
     private TextView lyricsToggle;
     private boolean showLyrics;
-    private boolean parkedLyricsConfirmed;
-    private android.app.AlertDialog parkedLyricsDialog;
     private boolean compact;
     private boolean car;
     private boolean night;
@@ -81,6 +79,7 @@ public class PlayerActivity extends Activity {
     private String lastSongKey = "";
     private String lastCoverUrl;
     private String lastCoverKey;
+    private long lastGrantedRevision=-1;
     private int artGeneration;
     private int lyricGen = 0;
 
@@ -110,9 +109,7 @@ public class PlayerActivity extends Activity {
 
         android.content.res.Configuration config = getResources().getConfiguration();
         car = CarUi.isEnabled(this);
-        // No OEM speed / parked signal is available. Never restore a vehicle
-        // reading session across process recreation or rotation.
-        showLyrics = !car && savedInstanceState != null && savedInstanceState.getBoolean("lyrics");
+        showLyrics = savedInstanceState != null && savedInstanceState.getBoolean("lyrics");
         night = Ui.dark;
         ink=Ui.TEXT;secondary=Ui.MUTED;accent=Ui.PRIMARY;
         touchSize = Ui.dp(this,Ui.target(this));
@@ -205,7 +202,7 @@ public class PlayerActivity extends Activity {
         cover.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         stage.addView(cover, new FrameLayout.LayoutParams(1, 1, Gravity.CENTER));
         cover.setOnClickListener(v->lyricsToggle.performClick());
-        cover.setContentDescription(car ? "驻车时查看歌词" : "查看歌词");
+        cover.setContentDescription("查看歌词");
         cover.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         stage.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->resizeCoverToStage());
         lyricsView = new LyricsView(this);
@@ -214,8 +211,11 @@ public class PlayerActivity extends Activity {
         lyricsView.setPadding(lyricPad,Ui.dp(this,12),lyricPad,Ui.dp(this,Ui.target(this)+10));
         lyricsView.onSeek=ms->{
             PlayerService svc=PlayerService.instance;
-            if(!car && svc!=null && svc.currentSong()!=null && svc.duration>0)
-                svc.seekTo(Math.min(ms,svc.duration));
+            if(visible && svc!=null && svc.currentSong()!=null && svc.currentSong().key().equals(lastSongKey)
+                    && svc.bridgePrepared() && ms>=0 && ms<svc.duration) {
+                svc.seekTo(ms);
+                if(!svc.isPlaying)svc.bridgePlay();
+            }
         };
         lyricPane = new FrameLayout(this);
         LinearLayout lyricColumn=Ui.col(this);
@@ -394,7 +394,6 @@ public class PlayerActivity extends Activity {
         adaptive(lyricsToggle);
         if(!car||CarUi.playerContentDp(config.screenWidthDp,split)>=220)track.addView(lyricsToggle, Ui.lp(touchSize,touchSize));
         lyricsToggle.setOnClickListener(v -> toggleLyrics());
-        lyricsView.parkedFollow(false);
         followButton=Ui.fixedActionIcon(this,"locate","回到当前",0,ink,playerBackdrop(),car?30:22);
         if(referenceGlassControls())Ui.styleSideGlassAction(followButton,24);
         adaptive(followButton);
@@ -462,7 +461,7 @@ public class PlayerActivity extends Activity {
     private void showCarActions() {
         new MusicDialog(this).setTitle("更多播放操作")
                 .setItems(car?new String[]{"播放队列", "播放模式 · " + btnMode.getContentDescription(),
-                        btnFav.getContentDescription().toString(), "音质", "下载", showLyrics?"返回封面":"停驻时查看歌词"}:new String[]{"播放队列", "播放模式 · " + btnMode.getContentDescription(),
+                        btnFav.getContentDescription().toString(), "音质", "下载", showLyrics?"返回封面":"查看歌词"}:new String[]{"播放队列", "播放模式 · " + btnMode.getContentDescription(),
                         btnFav.getContentDescription().toString(), "音质", "下载"}, (d, which) -> {
                     switch (which) {
                         case 0: showQueue(); break;
@@ -553,24 +552,9 @@ public class PlayerActivity extends Activity {
         }
     }
     private void toggleLyrics() {
-        if(car&&!showLyrics&&!parkedLyricsConfirmed){
-            if(parkedLyricsDialog!=null&&parkedLyricsDialog.isShowing())return;
-            parkedLyricsDialog=new MusicDialog(this)
-                .setTitle("停驻时查看歌词")
-                .setMessage("本应用无法读取真实车速或驻车状态。请仅在车辆已安全停驻时查看及滚动歌词，不要在驾驶中操作。")
-                .setNegativeButton("取消",null)
-                .setPositiveButton("已安全停驻",(dialog,which)->{
-                    if(isFinishing()||isDestroyed()||!visible)return;
-                    parkedLyricsConfirmed=true;changeLyricsVisibility(true);
-                }).create();
-            parkedLyricsDialog.setOnDismissListener(dialog->parkedLyricsDialog=null);
-            parkedLyricsDialog.show();
-            return;
-        }
         changeLyricsVisibility(!showLyrics);
     }
     private void changeLyricsVisibility(boolean next) {
-        if(car&&next&&!parkedLyricsConfirmed)return;
         if (Aura.motion() && body.isLaidOut()) {
             android.transition.TransitionSet transition=new android.transition.TransitionSet();
             transition.addTransition(new android.transition.Fade(android.transition.Fade.OUT));
@@ -581,8 +565,6 @@ public class PlayerActivity extends Activity {
             android.transition.TransitionManager.beginDelayedTransition(body,transition);
         }
         showLyrics=next;
-        if(car&&!next)parkedLyricsConfirmed=false;
-        lyricsView.parkedFollow(car&&showLyrics&&parkedLyricsConfirmed);
         updateStage();
     }
 
@@ -729,9 +711,7 @@ public class PlayerActivity extends Activity {
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
-        // In car mode the LyricsView owns vertical gestures. Only the on-screen
-        // control switches pages, so swipes cannot bypass its parked-use prompt.
-        if (!car && !showLyrics && ev != null) {
+        if (!showLyrics && ev != null) {
             int action = ev.getActionMasked();
             if (action == MotionEvent.ACTION_DOWN) {
                 touchDownX = ev.getX();
@@ -782,7 +762,7 @@ public class PlayerActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
-        outState.putBoolean("lyrics", !car&&showLyrics);
+        outState.putBoolean("lyrics", showLyrics);
     }
 
     @Override
@@ -795,22 +775,9 @@ public class PlayerActivity extends Activity {
         else registerReceiver(stateReceiver, f);
     }
 
-    private void revokeCarLyrics(){
-        if(!car)return;
-        parkedLyricsConfirmed=false;
-        if(parkedLyricsDialog!=null){parkedLyricsDialog.dismiss();parkedLyricsDialog=null;}
-        if(lyricsView!=null)lyricsView.parkedFollow(false);
-        if(showLyrics&&body!=null){showLyrics=false;updateStage();}
-    }
-    @Override protected void onPause() {
-        revokeCarLyrics();
-        super.onPause();
-    }
-
     @Override
     protected void onStop() {
         visible=false;
-        revokeCarLyrics();
         if(canvasRoot!=null)canvasRoot.removeCallbacks(sceneInkTick);
         if (lyricsView!=null) animatePlayback(false);
         try {
@@ -829,6 +796,11 @@ public class PlayerActivity extends Activity {
         }
         VoiceRegistrar.forceRegister(this);
         PlayerService.instance.resumeIfPausedByFocusLoss();
+        // User may have edited the original lyric/cover or revoked the grant
+        // while this screen was not active. Never retain a private old bitmap.
+        if(GrantedAudio.isSong(PlayerService.instance.currentSong())){
+            lastCoverKey=null;lastSongKey="";lastGrantedRevision=-1;
+        }
         refresh();
         if (Prefs.loggedIn() && ListStore.data == null) {
             ListStore.refresh((ok, msg) -> updateFav());
@@ -878,7 +850,10 @@ public class PlayerActivity extends Activity {
         String q = svc.currentQuality.isEmpty() ? Prefs.quality() : svc.currentQuality;
         btnQuality.setText(compact ? Ui.qualityName(q) : "音质：" + Ui.qualityName(q) + " ▾");
 
-        if (!s.img.equals(lastCoverUrl) || !s.key().equals(lastCoverKey)) {
+        final long grantedRevision=GrantedAudio.revision(s);
+        final boolean grantedChanged=GrantedAudio.isSong(s)&&grantedRevision!=lastGrantedRevision;
+        lastGrantedRevision=grantedRevision;
+        if (grantedChanged || !s.img.equals(lastCoverUrl) || !s.key().equals(lastCoverKey)) {
             if (Aura.motion()) {
                 nameView.setAlpha(.25f);
                 nameView.animate().alpha(1f).setInterpolator(Motion.EASE).setDuration(500).start();
@@ -891,10 +866,11 @@ public class PlayerActivity extends Activity {
             // completes. Keep its matching color, then crossfade straight to the new
             // verified artwork. Empty URLs are the only synchronous no-art result.
             if(requestedUrl.trim().isEmpty()||cover.getDrawable()==null) setArtworkWash(null);
-            ImageLoader.loadArtwork(cover,s.img,Ui.dp(this,340),requestedKey,()->{
+            ImageLoader.loadSongArtwork(cover,s,Ui.dp(this,340),()->{
                 Song current=svc.currentSong();
                 return !isFinishing()&&!isDestroyed()&&PlayerService.instance==svc&&
-                    generation==artGeneration&&current!=null&&requestedKey.equals(current.key())&&requestedUrl.equals(current.img);
+                    generation==artGeneration&&current!=null&&requestedKey.equals(current.key())&&requestedUrl.equals(current.img)&&
+                    grantedRevision==GrantedAudio.revision(current);
             },bitmap->setArtworkWash(bitmap));
         }
 
@@ -915,7 +891,7 @@ public class PlayerActivity extends Activity {
         lyricsView.setPosition(svc.position);
         if(queueSongs!=null) queueSongs.setQueueIndex(svc.currentIndex);
 
-        if (!s.key().equals(lastSongKey)) {
+        if (grantedChanged || !s.key().equals(lastSongKey)) {
             lastSongKey = s.key();
             loadLyric(s);
             updateFav();
@@ -924,6 +900,7 @@ public class PlayerActivity extends Activity {
 
     private void loadLyric(final Song s) {
         final int gen=++lyricGen;
+        final long revision=GrantedAudio.revision(s);
         lyricsView.setHint("歌词加载中…");
         App.bg(() -> {
             TimedLyrics.Document parsed=null;
@@ -934,7 +911,7 @@ public class PlayerActivity extends Activity {
             final String ferr=error;
             App.ui(()->{
                 PlayerService svc=PlayerService.instance;
-                if(gen!=lyricGen||isFinishing()||isDestroyed()||svc==null||svc.currentSong()!=s)return;
+                if(gen!=lyricGen||isFinishing()||isDestroyed()||svc==null||svc.currentSong()!=s||revision!=GrantedAudio.revision(s))return;
                 svc.setNotificationLyricDocument(s,doc);
                 if(doc!=null&&!doc.lines.isEmpty()){
                     lyricsView.setDocument(doc);lyricsView.setPlaybackDuration(svc.duration);

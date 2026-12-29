@@ -35,6 +35,9 @@ public data class LyricTypography(
     val inheritBackgroundAnnotationSizes: Boolean = true,
     val textSizeOffsetSp: Float = 0f,
     val lineSpacingOffsetDp: Float = 0f,
+    /** Host opt-in for a vehicle reading column: keep original alignment under emphasis
+     * and protect the real measured focused group from title/transport overlays. */
+    val vehicleReadingColumn: Boolean = false,
 ) {
     init {
         require(listOfNotNull(mainTextSizeSp, backgroundTextSizeSp, translationTextSizeSp,

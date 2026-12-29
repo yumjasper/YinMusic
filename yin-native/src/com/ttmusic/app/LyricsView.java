@@ -43,7 +43,7 @@ public final class LyricsView extends View {
     private final OverScroller fling;
     private final int slop,minVelocity,maxVelocity;
     private final Runnable followLater=this::recenter;
-    private boolean car,nightStyle,playing,parkedFollow,dragging,browsing,moved;
+    private boolean car,nightStyle,playing,dragging,browsing,moved;
     private int pointer=-1,positionMs,trackDurationMs,current=NO_LINE,focus=NO_LINE,interludeNext=NO_LINE;
     private int gapStart,gapEnd,accent,accent2,ink,secondary,highlight,highlight2,classicBackdrop;
     private long syncedAt,lastFrame;
@@ -137,14 +137,10 @@ public final class LyricsView extends View {
         positionMs=displayPosition(SystemClock.uptimeMillis());syncedAt=SystemClock.uptimeMillis();
         playing=activePlayback;invalidate();
     }
-    void parkedFollow(boolean enabled){
-        parkedFollow=car&&enabled;removeCallbacks(followLater);
-        if(car&&!parkedFollow){stopTouch();fling.forceFinished(true);browsing=false;onBrowse.accept(false);invalidate();}
-    }
     void setPlaybackDuration(int ms){trackDurationMs=Math.max(0,ms);}
     public void setDocument(TimedLyrics.Document value){
         reset();document=value;geometryDirty=true;
-        setContentDescription(hasLines()?(car?"歌词，仅安全停驻确认后可滚动，车机不支持点击定位":"歌词，可上下滑动并点击行跳转"):hint);
+        setContentDescription(hasLines()?"歌词，拖动松手或点击行跳转播放":hint);
         invalidate();
     }
     // Compatibility with prior callers and notifications; ordinary timestamps remain line-level.
@@ -279,8 +275,7 @@ public final class LyricsView extends View {
         if(current!=next||focus!=newFocus||interludeNext!=gap){
             int oldFocus=focus;current=next;focus=newFocus;interludeNext=gap;gapStart=timeline.start;gapEnd=timeline.end;
             if(oldFocus==NO_LINE||Math.abs(oldFocus-focus)>12)for(Row row:rows)row.positioned=false;
-            if(!browsing&&pointer<0&&(!car||parkedFollow))offset=clamp(rows.get(focus).top);
-            if(car&&!parkedFollow){onBrowse.accept(false);}
+            if(!browsing&&pointer<0)offset=clamp(rows.get(focus).top);
             if(current>=0)setContentDescription(rows.get(current).line.text+"，点按歌词跳转");
         }
     }
@@ -475,19 +470,19 @@ public final class LyricsView extends View {
         return best<=dp(12)?nearest:NO_LINE;
     }
     private void seekRow(int index){
-        if(index<0||index>=rows.size()||car)return;
+        if(index<0||index>=rows.size())return;
         TimedLyrics.Line line=rows.get(index).line;
         int target=line.background&&line.parentIndex>=0&&line.parentIndex<rows.size()?rows.get(line.parentIndex).line.startMs:line.startMs;
         setPosition(target);recenter();onSeek.accept(target);
     }
     @Override public boolean onTouchEvent(MotionEvent e){
-        if(!hasLines()||(car&&!parkedFollow))return false;
+        if(!hasLines())return false;
         switch(e.getActionMasked()){
         case MotionEvent.ACTION_DOWN:
             stopTouch();fling.forceFinished(true);removeCallbacks(followLater);
             pointer=e.getPointerId(0);downX=e.getX();lastY=downY=e.getY();
             velocity=VelocityTracker.obtain();velocity.addMovement(e);return true;
-        case MotionEvent.ACTION_POINTER_DOWN:return true;
+        case MotionEvent.ACTION_POINTER_DOWN:stopTouch();scheduleFollow();return true;
         case MotionEvent.ACTION_POINTER_UP:
             if(e.getPointerId(e.getActionIndex())==pointer){stopTouch();scheduleFollow();}
             return true;
@@ -501,12 +496,13 @@ public final class LyricsView extends View {
             if(velocity!=null)velocity.addMovement(e);return true;
         }
         case MotionEvent.ACTION_UP:
-            if(dragging&&velocity!=null){
-                velocity.addMovement(e);velocity.computeCurrentVelocity(1000,maxVelocity);
-                int speed=-Math.round(velocity.getYVelocity(pointer));
-                if(Math.abs(speed)>=minVelocity&&Aura.motion()){
-                    fling.fling(0,Math.round(offset),0,speed,0,0,0,Math.round(maxScroll()));postInvalidateOnAnimation();
+            if(dragging && pointer>=0 && isShown() && hasWindowFocus()){
+                int chosen=NO_LINE;float distance=Float.MAX_VALUE;
+                for(int i=0;i<rows.size();i++){
+                    float d=Math.abs(rows.get(i).top-offset);
+                    if(d<distance){chosen=i;distance=d;}
                 }
+                if(chosen>=0)seekRow(chosen);
             }else if(!moved&&pointer>=0&&Math.hypot(e.getX()-downX,e.getY()-downY)<slop){
                 int hit=hitRow(e.getY());if(hit>=0)seekRow(hit);performClick();
             }
@@ -523,21 +519,21 @@ public final class LyricsView extends View {
         if(velocity!=null){velocity.recycle();velocity=null;}
     }
     private void scheduleFollow(){
-        if((!car||parkedFollow)&&hasLines()){removeCallbacks(followLater);postDelayed(followLater,browsing?5000:0);}
+        if(hasLines()){removeCallbacks(followLater);postDelayed(followLater,browsing?5000:0);}
     }
     @Override public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info){
         super.onInitializeAccessibilityNodeInfo(info);info.setClassName(android.widget.ScrollView.class.getName());
-        if(!hasLines()||(car&&!parkedFollow))return;info.setScrollable(true);info.setClickable(!car);
+        if(!hasLines())return;info.setScrollable(true);info.setClickable(true);
         if(offset<maxScroll())info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD);
         if(offset>0)info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD);
-        if(!car)info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK);
+        info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK);
     }
     @Override public boolean performAccessibilityAction(int action,android.os.Bundle args){
-        if(hasLines()&&(!car||parkedFollow)&&(action==AccessibilityNodeInfo.ACTION_SCROLL_FORWARD||action==AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)){
+        if(hasLines()&&(action==AccessibilityNodeInfo.ACTION_SCROLL_FORWARD||action==AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)){
             browsing=true;onBrowse.accept(true);offset=clamp(offset+(action==AccessibilityNodeInfo.ACTION_SCROLL_FORWARD?1:-1)*getHeight()*.58f);
             invalidate();scheduleFollow();return true;
         }
-        if(hasLines()&&action==AccessibilityNodeInfo.ACTION_CLICK&&!car){
+        if(hasLines()&&action==AccessibilityNodeInfo.ACTION_CLICK){
             int i=hitRow(anchorY()+dp(15));if(i>=0)seekRow(i);return true;
         }
         return super.performAccessibilityAction(action,args);

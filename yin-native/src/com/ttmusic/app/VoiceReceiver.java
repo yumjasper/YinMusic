@@ -5,8 +5,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Build;
-import android.os.Process;
-import android.content.pm.PackageManager;
 import android.util.Log;
 import android.view.KeyEvent;
 
@@ -46,7 +44,7 @@ public class VoiceReceiver extends BroadcastReceiver {
         // An ordinary phone running the optional car-look theme is not an
         // actual DiLink host. Do not expose voice search/favorites to injected
         // OEM-named broadcasts on it.
-        if (!CarUi.isBydVehicle(context) || !acceptBydSender(context)) return;
+        if (!acceptBydSender(context, action)) return;
         VoiceRegistrar.register(context);
         Bundle extras = intent.getExtras();
 
@@ -96,31 +94,34 @@ public class VoiceReceiver extends BroadcastReceiver {
         }
     }
 
-    private boolean acceptBydSender(Context context) {
-        // Android 14+ can provide the actual original sender identity when it
-        // is shared. Never trust package names supplied as Intent extras.
-        if (Build.VERSION.SDK_INT >= 34) {
-            String sender = getSentFromPackage();
-            int uid = getSentFromUid();
-            if (uid == Process.SYSTEM_UID || "com.byd.autovoice".equals(sender)) return true;
-            if (sender != null) {
-                Log.w("TTMusicVoice", "Rejected non-OEM voice broadcast");
-                return false;
-            }
-            if (uid >= 0) {
-                String[] packages = context.getPackageManager().getPackagesForUid(uid);
-                if (packages != null) {
-                    for (String name : packages) if ("com.byd.autovoice".equals(name)) return true;
-                }
-                Log.w("TTMusicVoice", "Rejected voice broadcast from unknown UID");
-                return false;
-            }
+    private static boolean isPrivateBydAction(String action) {
+        return ACTION_BYD_SEARCH.equals(action) || ACTION_BYD_SEARCH_PLUS.equals(action)
+                || ACTION_BYD_PLAY_RANDOM.equals(action) || ACTION_BYD_PLAY_FAVORITE.equals(action)
+                || ACTION_BYD_PLAY_LATELY.equals(action) || ACTION_BYD_PLAY_DOWNLOAD.equals(action)
+                || ACTION_BYD_RECOMMEND.equals(action) || ACTION_BYD_JUMP_TO.equals(action);
+    }
+
+    private boolean acceptBydSender(Context context, String action) {
+        if (!isPrivateBydAction(action) || !CarUi.isBydVehicle(context) || !CarUi.isEnabled(context))
+            return false;
+        // API 34+: Android may expose the original sender only if its identity is shared.
+        // An older OEM protocol or missing sender is not proof of any trusted origin.
+        if (Build.VERSION.SDK_INT < 34) {
+            Log.d("TTMusicVoice", "Private voice broadcast not authenticated on this platform");
+            return false;
         }
-        // Legacy DiLink protocol on pre-34 (or identity not shared): Android
-        // has no public source-identity API. Compatibility is constrained to
-        // detected real BYD vehicles; this is not sender authentication.
-        Log.d("TTMusicVoice", "Legacy DiLink sender identity unavailable");
-        return true;
+        try {
+            final int uid = getSentFromUid();
+            final String name = getSentFromPackage();
+            CarControllerPolicy.Caller caller = CarControllerTrust.broadcastCaller(context, name, uid);
+            boolean allowed = CarControllerPolicy.allowsPrivateBydBroadcast(caller, true, true,
+                    uid >= 0, true);
+            if (!allowed) Log.w("TTMusicVoice", "Rejected unauthenticated private voice broadcast");
+            return allowed;
+        } catch (RuntimeException unavailable) {
+            Log.w("TTMusicVoice", "Private voice sender identity unavailable");
+            return false;
+        }
     }
 
     private void onMediaButton(Context context, Intent intent) {

@@ -8,6 +8,9 @@ import android.provider.DocumentsContract;
 import android.provider.OpenableColumns;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.media.MediaMetadataRetriever;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 import org.json.JSONObject;
 import java.io.File;
 import java.io.IOException;
@@ -26,7 +29,28 @@ import java.util.LinkedHashMap;
 final class GrantedAudio {
     private static final String PREFIX = "saf_";
     private static final String COVER = "yin-granted-cover:";
+    private static volatile YinNativeBridge.GrantedMediaSource originalSource;
+    private static final AtomicLong sequence=new AtomicLong();
+    private static final ConcurrentHashMap<String,Long> revisions=new ConcurrentHashMap<>();
     private GrantedAudio(){}
+    static void setOriginalSource(YinNativeBridge.GrantedMediaSource source){originalSource=source;}
+    static long revision(Song song){
+        if(!isSong(song))return 0;
+        Long value=revisions.get(song.raw.optString("olbyTrackId",""));
+        return value==null?0:value;
+    }
+    static void changed(String trackId){
+        if(trackId!=null&&!trackId.isEmpty())revisions.put(trackId,sequence.incrementAndGet());
+    }
+    private static GrantedMediaData lookup(YinNativeBridge.GrantedMediaSource source,Song song,Uri checkedUri,boolean includeLyrics)throws Exception{
+        if(source==null)return null;
+        String trackId=song.raw.optString("olbyTrackId","");
+        if(trackId.isEmpty())return null;
+        // checkedUri was cryptographically bound to Song.id and has a current
+        // persisted document read grant. The original DB additionally matches
+        // its exact row ID AND URI, never title/stem or a guessed path.
+        return source.lookup(trackId,checkedUri.toString(),includeLyrics);
+    }
     static boolean isSong(Song s){return s!=null&&"download".equals(s.source)&&isId(s.id);}
     static boolean isId(String id){return id!=null&&id.matches("saf_[a-f0-9]{64}");}
     static boolean coverMatches(String url,String id){return isId(id)&&(COVER+id.substring(PREFIX.length())).equals(url);}
@@ -105,15 +129,39 @@ final class GrantedAudio {
         return validCover(c,s.raw.optString("safCover",""));
     }
     static Bitmap bitmap(Context c,Song s,int pixels){
-        File f=artwork(c,s);if(f==null)return null;
         try{
-            BitmapFactory.Options o=new BitmapFactory.Options();o.inJustDecodeBounds=true;
-            BitmapFactory.decodeFile(f.getAbsolutePath(),o);
-            if(o.outWidth<=0||o.outHeight<=0||(long)o.outWidth*o.outHeight>32L*1024*1024)return null;
-            int sample=1;while(Math.max(o.outWidth,o.outHeight)/sample>Math.max(96,pixels)*2)sample*=2;
-            o.inSampleSize=sample;o.inJustDecodeBounds=false;
-            return BitmapFactory.decodeFile(f.getAbsolutePath(),o);
+            final Uri uri=checked(c,s);
+            YinNativeBridge.GrantedMediaSource source=originalSource;
+            File cover=null;
+            if(source==null)cover=artwork(c,s); // legacy standalone path only
+            else try {
+                GrantedMediaData fresh=lookup(source,s,uri,false);
+                if(fresh!=null)cover=validCover(c,fresh.coverPath);
+            }catch(Exception unavailable){/* fall back ONLY to this authorized audio's embedded picture */}
+            if(cover!=null){
+                Bitmap bitmap=decode(cover,null,pixels);
+                if(bitmap!=null)return bitmap;
+            }
+            // The original Compose library intentionally drops cached embedded
+            // cover files. Read artwork from exactly the already-granted audio,
+            // not an invented file/URL or another song's cached cover.
+            MediaMetadataRetriever retriever=new MediaMetadataRetriever();
+            try{
+                retriever.setDataSource(c,uri);
+                byte[] bytes=retriever.getEmbeddedPicture();
+                if(bytes==null||bytes.length==0||bytes.length>12L*1024*1024)return null;
+                return decode(null,bytes,pixels);
+            }finally{try{retriever.release();}catch(Exception ignored){}}
         }catch(Exception|OutOfMemoryError ignored){return null;}
+    }
+    private static Bitmap decode(File file,byte[] data,int pixels){
+        BitmapFactory.Options o=new BitmapFactory.Options();o.inJustDecodeBounds=true;
+        if(file!=null)BitmapFactory.decodeFile(file.getAbsolutePath(),o);
+        else BitmapFactory.decodeByteArray(data,0,data.length,o);
+        if(o.outWidth<=0||o.outHeight<=0||(long)o.outWidth*o.outHeight>32L*1024*1024)return null;
+        int sample=1;while(Math.max(o.outWidth,o.outHeight)/sample>Math.max(96,pixels)*2)sample*=2;
+        o.inSampleSize=sample;o.inJustDecodeBounds=false;
+        return file!=null?BitmapFactory.decodeFile(file.getAbsolutePath(),o):BitmapFactory.decodeByteArray(data,0,data.length,o);
     }
     private static File lyricFile(Context c,Song s)throws Exception{
         checked(c,s);File parent=c.getFilesDir().getCanonicalFile();
@@ -137,7 +185,17 @@ final class GrantedAudio {
         finally{temp.delete();}
     }
     static Map<String,String> lyrics(Context c,Song s)throws Exception {
-        Map<String,String> out=new LinkedHashMap<>();File f=lyricFile(c,s);
+        Map<String,String> out=new LinkedHashMap<>();
+        YinNativeBridge.GrantedMediaSource source=originalSource;
+        if(source!=null){
+            // Read the persistent original library row, not the former
+            // opportunistic Compose rendering cache. Absence/deletion/URI
+            // mismatch is authoritative: never resurrect stale lyrics.
+            GrantedMediaData current=lookup(source,s,checked(c,s),true);
+            if(current!=null)out.putAll(current.documents);
+            return out;
+        }
+        File f=lyricFile(c,s);
         if(!f.isFile()||f.length()>LyricsRepository.MAX_FILE_BYTES)return out;
         JSONObject data=new JSONObject(new String(Files.readAllBytes(f.toPath()),StandardCharsets.UTF_8));
         for(String ext:LyricsRepository.FORMATS){String v=data.optString(ext,"");if(!v.isEmpty())out.put(ext,v);}

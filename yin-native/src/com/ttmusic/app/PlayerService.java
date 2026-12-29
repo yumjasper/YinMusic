@@ -27,7 +27,6 @@ import android.service.media.MediaBrowserService;
 import android.os.Looper;
 import android.os.PowerManager;
 import android.os.SystemClock;
-import android.os.Process;
 import android.util.Log;
 import android.view.KeyEvent;
 
@@ -266,40 +265,35 @@ public class PlayerService extends MediaBrowserService implements MediaPlayer.On
     public BrowserRoot onGetRoot(String clientPackageName, int clientUid, Bundle rootHints) {
         // Mobile media resumption is not a general-purpose private-library
         // browser. Preserve existing explicitly selected automotive behavior.
-        if (!trustedBrowser(clientPackageName, clientUid)
-                && !trustedVehicleBrowser(clientPackageName,clientUid)) return null;
+        CarControllerPolicy.Caller caller = CarControllerTrust.browserCaller(this, clientPackageName, clientUid);
+        if (!allowsBrowser(caller)) return null;
         return new BrowserRoot(BROWSE_ROOT, null);
     }
 
-    /** Car mode never grants arbitrary installed apps media-browser control.
-     * Existing OEM integration remains available to the genuine BYD system app.
-     * Other privileged/system media controllers use trustedBrowser below.
-     */
-    private boolean trustedVehicleBrowser(String packageName,int uid){
-        if(!CarUi.isEnabled(this)||!CarUi.isBydVehicle(this)||!"com.byd.autovoice".equals(packageName))return false;
-        try{
-            android.content.pm.ApplicationInfo info=getPackageManager().getApplicationInfo(packageName,0);
-            return info.uid==uid && (info.flags&(android.content.pm.ApplicationInfo.FLAG_SYSTEM|android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP))!=0;
-        }catch(android.content.pm.PackageManager.NameNotFoundException|SecurityException e){return false;}
+    private boolean allowsBrowser(CarControllerPolicy.Caller caller) {
+        return CarControllerPolicy.trustedBrowser(caller, CarUi.isBydVehicle(this), CarUi.isEnabled(this));
     }
 
-    private boolean trustedBrowser(String packageName, int uid) {
-        if (uid == Process.myUid() && getPackageName().equals(packageName)) return true;
-        if (uid == Process.SYSTEM_UID) return true;
-        if (Build.VERSION.SDK_INT >= 28) {
-            try {
-                MediaSessionManager manager = getSystemService(MediaSessionManager.class);
-                return manager != null && manager.isTrustedForMediaControl(
-                        new MediaSessionManager.RemoteUserInfo(packageName, -1, uid));
-            } catch (RuntimeException ignored) { return false; }
-        }
-        return checkPermission("android.permission.MEDIA_CONTENT_CONTROL", -1, uid)
-                == android.content.pm.PackageManager.PERMISSION_GRANTED;
+    private CarControllerPolicy.Caller currentController() {
+        if (mediaSession == null || Build.VERSION.SDK_INT < 28) return CarControllerPolicy.Caller.UNKNOWN;
+        try { return CarControllerTrust.mediaCaller(this, mediaSession.getCurrentControllerInfo()); }
+        catch (RuntimeException unavailable) { return CarControllerPolicy.Caller.UNKNOWN; }
+    }
+
+    private boolean allowsController(CarControllerPolicy.Operation action) {
+        return CarControllerPolicy.allows(action, currentController(), CarUi.isBydVehicle(this),
+                CarUi.isEnabled(this));
+    }
+
+    private boolean allowsCurrentBrowser() {
+        if (Build.VERSION.SDK_INT < 28) return false;
+        try { return allowsBrowser(CarControllerTrust.mediaCaller(this, getCurrentBrowserInfo())); }
+        catch (RuntimeException unavailable) { return false; }
     }
 
     @Override
     public void onLoadChildren(String parentId, Result<List<MediaBrowser.MediaItem>> result) {
-        if (!BROWSE_ROOT.equals(parentId)) {
+        if (!BROWSE_ROOT.equals(parentId) || !allowsCurrentBrowser()) {
             result.sendResult(Collections.emptyList());
             return;
         }
@@ -319,6 +313,7 @@ public class PlayerService extends MediaBrowserService implements MediaPlayer.On
             "ttmusic:recent","ttmusic:downloads"};
     private android.graphics.Bitmap artwork;
     private Song artSong, publishedSong;
+    private long artMediaRevision=-1;
     private long artRequestGeneration;
     private long publishedDuration=-1;
     private int queueStart=-1, queueEnd=-1;
@@ -354,28 +349,38 @@ public class PlayerService extends MediaBrowserService implements MediaPlayer.On
     }
 
     android.graphics.Bitmap artworkForUi() {
-        return artSong==null || artSong.img.isEmpty()?null:artwork;
+        return artSong==null || (artSong.img.isEmpty()&&!GrantedAudio.isSong(artSong))?null:artwork;
     }
 
     private void loadArtwork(Song song) {
-        if (artSong==song) return;
-        artSong=song;
+        final long revision=GrantedAudio.revision(song);
+        if (artSong==song&&artMediaRevision==revision) return;
+        artSong=song;artMediaRevision=revision;
         final long artworkRequest=++artRequestGeneration;
         artwork=null;
         if (song==null) return;
-        if (song.img.isEmpty()) {
+        if(GrantedAudio.isSong(song))AlbumTheme.set(null);
+        if (song.img.isEmpty()&&!GrantedAudio.isSong(song)) {
             AlbumTheme.set(null);
             artwork=android.graphics.Bitmap.createScaledBitmap(ImageLoader.defaultCover(this),240,240,true);
             return;
         }
         ImageLoader.sessionArt(song, bitmap -> {
-            if(instance!=this||artworkRequest!=artRequestGeneration||artSong!=song||song!=currentSong())return;
+            if(instance!=this||artworkRequest!=artRequestGeneration||artSong!=song||song!=currentSong()||revision!=GrantedAudio.revision(song))return;
             AlbumTheme.set(bitmap);
             artwork=bitmap;
             publishedSong=null;
             sendState();
             updateNotification();
         });
+    }
+
+    void bridgeGrantedMediaChanged(String trackId){
+        Song current=currentSong();
+        if(!GrantedAudio.isSong(current)||!trackId.equals(current.raw.optString("olbyTrackId","")))return;
+        loadArtwork(current);
+        refreshNotificationLyrics();
+        sendState();updateNotification();
     }
 
     private boolean ensureStartedForPlayback() {
@@ -393,13 +398,18 @@ public class PlayerService extends MediaBrowserService implements MediaPlayer.On
     }
 
     private void playFromController() {
-        if (isPlaying || isPreparing) return;
-        if (currentSong() == null) {
-            if (CarUi.isEnabled(this)) VoiceSearch.playRandomFallback(this);
-        } else if (prepared) {
-            resumeInternal();
-        } else {
-            startCurrent();
+        if (isPlaying || isPreparing || currentSong() == null) return;
+        if (prepared) resumeInternal();
+        else startCurrent();
+    }
+
+    /** Only a verified in-callback media controller may select a new private library item. */
+    private void playFromSessionController() {
+        if (currentSong() != null) {
+            playFromController();
+        } else if (!isPlaying && !isPreparing
+                && allowsController(CarControllerPolicy.Operation.CAR_LIBRARY)) {
+            VoiceSearch.playRandomFallback(this);
         }
     }
 
@@ -1255,6 +1265,7 @@ public class PlayerService extends MediaBrowserService implements MediaPlayer.On
         if (lyricsOptedIn() && song != null && "download".equals(song.source)
                 && (isPlaying || isPreparing || prepared)) {
             final int generation = notificationLyricGeneration;
+            final long revision=GrantedAudio.revision(song);
             App.bg(() -> {
                 TimedLyrics.Document parsed=null;
                 try { parsed=LyricsRepository.fromDocuments(DownloadedMusic.lyricDocuments(this,song)); }
@@ -1262,7 +1273,7 @@ public class PlayerService extends MediaBrowserService implements MediaPlayer.On
                 final TimedLyrics.Document result=parsed;
                 App.ui(() -> {
                     if (instance != this || generation != notificationLyricGeneration
-                            || song != currentSong() || !lyricsOptedIn()) return;
+                            || song != currentSong() || revision!=GrantedAudio.revision(song) || !lyricsOptedIn()) return;
                     setNotificationLyricDocument(song,result);
                 });
             });
@@ -1292,8 +1303,7 @@ public class PlayerService extends MediaBrowserService implements MediaPlayer.On
 
     private Notification buildNotification() {
         Song s = currentSong();
-        Intent open=CarUi.isEnabled(this)?new Intent(this,PlayerActivity.class):
-                new Intent().setClassName(getPackageName(),"com.olbyine.music.MainActivity").setAction("com.olbyine.music.OPEN_PLAYER");
+        Intent open=new Intent().setClassName(getPackageName(),"com.olbyine.music.MainActivity").setAction("com.olbyine.music.OPEN_PLAYER");
         open.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         Bundle splitOpts = WindowMode.splitOptionsBundle(this);
         PendingIntent pi = splitOpts != null
@@ -1331,7 +1341,7 @@ public class PlayerService extends MediaBrowserService implements MediaPlayer.On
             if (!s.singer.isEmpty()) b.setSubText(Ui.trim(s.singer, 80));
         } else if (s != null && !s.albumName.isEmpty()) b.setSubText(Ui.trim(s.albumName, 80));
         if (s != null) {
-            if (artwork != null && artSong == s && !s.img.isEmpty()) {
+            if (artwork != null && artSong == s && (!s.img.isEmpty()||GrantedAudio.isSong(s))) {
                 b.setLargeIcon(artwork);
             } else {
                 b.setLargeIcon(android.graphics.drawable.Icon.createWithResource(this, R.drawable.yin_music_symbol));
@@ -1406,14 +1416,17 @@ public class PlayerService extends MediaBrowserService implements MediaPlayer.On
                 @Override
                 public void onPlay() {
                     Log.d("TTMusicPlayer", "Transport play source=session");
-                    playFromController();
+                    playFromSessionController();
                 }
 
                 @Override
                 public void onPlayFromMediaId(String mediaId, Bundle extras) {
-                    if (BROWSE_PLAY.equals(mediaId)) playFromController();
-                    else if (!CarUi.isEnabled(PlayerService.this)) return;
-                    else if (BROWSE_IDS[1].equals(mediaId)) VoiceSearch.playRandomFallback(PlayerService.this);
+                    if (BROWSE_PLAY.equals(mediaId)) {
+                        playFromSessionController();
+                        return;
+                    }
+                    if (!allowsController(CarControllerPolicy.Operation.CAR_LIBRARY)) return;
+                    if (BROWSE_IDS[1].equals(mediaId)) VoiceSearch.playRandomFallback(PlayerService.this);
                     else if (BROWSE_IDS[2].equals(mediaId)) VoiceSearch.playFavorite(PlayerService.this);
                     else if (BROWSE_IDS[3].equals(mediaId)) VoiceSearch.playLately(PlayerService.this);
                     else if (BROWSE_IDS[4].equals(mediaId)) DownloadedMusic.play(PlayerService.this);
@@ -1423,7 +1436,7 @@ public class PlayerService extends MediaBrowserService implements MediaPlayer.On
                 }
 
                 @Override public void onSkipToQueueItem(long id) {
-                    if (!CarUi.isEnabled(PlayerService.this)) return;
+                    if (!allowsController(CarControllerPolicy.Operation.CAR_LIBRARY)) return;
                     long index=id-queueBase;
                     if (index>=0 && index<queue.size()) playAt((int)index);
                 }
@@ -1456,18 +1469,19 @@ public class PlayerService extends MediaBrowserService implements MediaPlayer.On
 
                 @Override
                 public void onPlayFromSearch(String query, android.os.Bundle extras) {
-                    if (!CarUi.isEnabled(PlayerService.this)) {
-                        if (Build.VERSION.SDK_INT < 28) return;
-                        try {
-                            MediaSessionManager.RemoteUserInfo caller = mediaSession.getCurrentControllerInfo();
-                            if (!trustedBrowser(caller.getPackageName(), caller.getUid())) return;
-                        } catch (RuntimeException ignored) { return; }
-                    }
+                    if (!allowsController(CarControllerPolicy.Operation.SEARCH)) return;
                     String q = query == null ? "" : query;
                     String artist = extras == null ? "" : extras.getString("android.intent.extra.artist", "");
                     String title = extras == null ? "" : extras.getString("android.intent.extra.title", "");
                     String keywords = extraKeywords(extras);
-                    String word = !keywords.isEmpty() ? keywords : (!title.isEmpty() ? title : q);
+                    // Structured Android media extras take precedence over a spoken sentence.
+                    String album = extras == null ? "" : extras.getString("android.intent.extra.album", "");
+                    String word = !title.trim().isEmpty() ? title : !keywords.trim().isEmpty() ? keywords :
+                            !album.trim().isEmpty() ? album : artist.trim().isEmpty() ? q : "";
+                    if (word.trim().isEmpty() && artist.trim().isEmpty() && currentSong() != null) {
+                        playFromController();
+                        return;
+                    }
                     VoiceSearch.handleSearch(PlayerService.this, word, artist, "");
                 }
             });

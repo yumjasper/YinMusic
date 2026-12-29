@@ -16,6 +16,13 @@ import kotlin.math.roundToInt
  */
 internal class LyricInterludeView(context: Context) : View(context) {
     private val ink = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+    private var baseInk = Color.WHITE
+    fun setInkColor(color: Int) {
+        if (baseInk == color) return
+        baseInk = color
+        ink.color = color
+        invalidate()
+    }
     private val evaluator = InterludeDotsEvaluator()
     private var gap: LyricTimeline.Interlude? = null
     private var time = 0L
@@ -135,7 +142,7 @@ internal class LyricInterludeView(context: Context) : View(context) {
             opacity = evaluator.opacity,
             scale = evaluator.scale,
             dotOpacities = evaluator.dotOpacities.copyOf(),
-            color = ink.color,
+            color = baseInk,
         )
     }
 
@@ -184,7 +191,8 @@ internal class InterludeDotsDismissal internal constructor(
 ) {
     private val ink = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
 
-    fun draw(canvas: Canvas, top: Float, opacityFraction: Float) {
+    fun draw(canvas: Canvas, top: Float, opacityFraction: Float, inkOverride: Int? = null) {
+        ink.color = inkOverride ?: color
         val fraction = opacityFraction.coerceIn(0f, 1f)
         if (fraction <= 0f) return
         val save = canvas.save()

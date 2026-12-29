@@ -313,7 +313,7 @@ final class VoiceSearch {
 
     static void openMainActivity(Context context) {
         try {
-            Intent launch = new Intent(context, MainActivity.class);
+            Intent launch = new Intent().setClassName(context.getPackageName(),"com.olbyine.music.MainActivity");
             launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
             context.startActivity(launch);
         } catch (Throwable ignored) {

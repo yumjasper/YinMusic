@@ -20,6 +20,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
@@ -33,6 +34,7 @@ import com.olbyine.music.data.mergeSimultaneousLines
 import com.olbyine.music.playback.PlaybackState
 import io.github.zennmn.lyrickt.DefaultLyricInkTheme
 import io.github.zennmn.lyrickt.LyricInkTheme
+import io.github.zennmn.lyrickt.LyricFocusStyle
 import io.github.zennmn.lyrickt.LyricLine
 import io.github.zennmn.lyrickt.LyricSong
 import io.github.zennmn.lyrickt.LyricToken
@@ -82,6 +84,11 @@ internal fun LyricKtLyricsView(
     tintColor: androidx.compose.ui.graphics.Color? = null,
     /** 左右内容边距；为空时用 LyricKt 默认值。 */
     sideInsetDp: Float? = null,
+    dragToPlay: Boolean = false,
+    carTouchTopDp: Float = 0f,
+    enhancedCurrentLine: Boolean = false,
+    headerOverlayFadeDp: Float = 0f,
+    carGestureLock: Boolean = false,
 ) {
     val latestLineTap = rememberUpdatedState(onLineTap)
     val latestTouching = rememberUpdatedState(onTouching)
@@ -108,7 +115,7 @@ internal fun LyricKtLyricsView(
         host.install(prepared, document.trackId)
     }
 
-    val typography = remember(fontSize, lineGap, subScale, sideInsetDp) {
+    val typography = remember(fontSize, lineGap, subScale, sideInsetDp, carGestureLock) {
         val main = fontSize.coerceIn(18f, 64f)
         val sub = (main * (subScale.coerceIn(.3f, 1f) + .1f)).coerceAtLeast(11f)
         LyricTypography(
@@ -119,6 +126,7 @@ internal fun LyricKtLyricsView(
             lineSpacingDp = 20f * (lineGap.coerceIn(1f, 2.4f) / 1.2f),
             leftContentInsetDp = sideInsetDp,
             rightContentInsetDp = sideInsetDp,
+            vehicleReadingColumn = carGestureLock && sideInsetDp != null,
         )
     }
     SideEffect {
@@ -126,7 +134,12 @@ internal fun LyricKtLyricsView(
             playback = playback,
             offsetMs = offsetMs,
             active = active,
+            dragToPlay = dragToPlay,
             doubleTapSeek = doubleTapSeek,
+            carGestureLock = carGestureLock,
+            carTouchTopPx = with(density) { carTouchTopDp.dp.toPx() },
+            headerFadePx = with(density) { headerOverlayFadeDp.dp.toPx() },
+            headerRampPx = with(density) { 12.dp.toPx() },
             typography = typography,
             alignPosition = alignPosition.coerceIn(.15f, .85f),
             fontWeight = fontWeight.coerceIn(100, 900),
@@ -135,8 +148,12 @@ internal fun LyricKtLyricsView(
             lightweight = reduceMotion,
             showTranslation = showTranslation,
             showRoman = showRoman,
+            topInsetPx = with(density) { fadeTopDp.coerceAtLeast(0f) * this.density },
             bottomInsetPx = with(density) { fadeBottomDp.coerceAtLeast(0f) * this.density },
             tint = (tintColor ?: foreground.takeIf { it.luminance() < .5f })?.toArgb(),
+            focusStyle = if (enhancedCurrentLine) LyricFocusStyle.forForeground(
+                (tintColor ?: foreground.takeIf { it.luminance() < .5f })?.toArgb(),
+            ) else null,
         )
         host.preview(previewMs)
     }
@@ -175,15 +192,49 @@ private class OlbyineLyricsView(context: Context, theme: LyricInkTheme) : Native
     private var downY = 0f
     private var downAt = 0L
     private var moved = false
+    var carTouchTopPx = 0f
+    var carTouchBottomInsetPx = 0f
+    var lockGestureAxis = false
+    private var axis = com.olbyine.music.VehiclePlayerPolicy.UNDECIDED
+    private var rejected = false
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        when (ev.actionMasked) {
-            MotionEvent.ACTION_DOWN -> {
-                downX = ev.x; downY = ev.y; downAt = SystemClock.uptimeMillis(); moved = false
-                touching(true)
-            }
-            MotionEvent.ACTION_MOVE -> if (hypot(ev.x - downX, ev.y - downY) > slop) moved = true
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
+            // Do not let a tap in an overlay or the navigation inset seek a lyric.
+            if (lockGestureAxis && (ev.y < carTouchTopPx || ev.y >= height - carTouchBottomInsetPx)) return false
+            downX = ev.x; downY = ev.y; downAt = SystemClock.uptimeMillis(); moved = false
+            axis = com.olbyine.music.VehiclePlayerPolicy.UNDECIDED
+            rejected = false
+            touching(true)
         }
+        if (lockGestureAxis && rejected) {
+            if (ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL) touching(false)
+            return true
+        }
+        if (lockGestureAxis && (ev.actionMasked == MotionEvent.ACTION_MOVE ||
+                ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_POINTER_DOWN)) {
+            val dx = ev.x - downX
+            val dy = ev.y - downY
+            if (axis == com.olbyine.music.VehiclePlayerPolicy.UNDECIDED) {
+                axis = com.olbyine.music.VehiclePlayerPolicy.dragAxis(dx, dy, slop.toFloat())
+            }
+            val invalid = ev.actionMasked == MotionEvent.ACTION_POINTER_DOWN ||
+                axis == com.olbyine.music.VehiclePlayerPolicy.REJECTED ||
+                (ev.actionMasked == MotionEvent.ACTION_UP && !moved && hypot(dx, dy) > slop)
+            if (invalid) {
+                rejected = true
+                moved = true
+                cancelDragSeek()
+                // RecyclerView must receive CANCEL, not an UP which could
+                // turn a horizontal movement into a child click/long press.
+                val cancel = MotionEvent.obtain(ev)
+                cancel.action = MotionEvent.ACTION_CANCEL
+                try { super.dispatchTouchEvent(cancel) } finally { cancel.recycle() }
+                touching(false)
+                return true
+            }
+        }
+        if (ev.actionMasked == MotionEvent.ACTION_MOVE && hypot(ev.x - downX, ev.y - downY) > slop) moved = true
         val handled = super.dispatchTouchEvent(ev)
         when (ev.actionMasked) {
             MotionEvent.ACTION_UP -> {
@@ -202,6 +253,7 @@ private class OlbyineLyricsView(context: Context, theme: LyricInkTheme) : Native
 
 /** 自定义字体：沿用设置里的歌词字体文件与字重。 */
 private class OlbyineInkTheme : LyricInkTheme {
+    override var focusStyle: LyricFocusStyle? = null
     var fontPath: String? = null
         set(value) {
             if (field != value) { field = value; base = null; loadedFor = null }
@@ -238,6 +290,7 @@ private class LyricKtHost(
     private var playback = PlaybackState()
     private var offsetMs = 0L
     private var active = true
+    private var dragToPlay = false
     private var resumed = true
     private var doubleTapSeek = true
     private var typography = LyricTypography()
@@ -263,6 +316,14 @@ private class LyricKtHost(
         target.blankTap = { onLineTap(null) }
         target.playbackPositionReader = { if (playing && pendingSeek == null) lyricPosition() else null }
         target.onSeek = { lineMs -> handleTap(target, lineMs) }
+        target.onDragSeek = { lineMs ->
+            if (dragToPlay && active && resumed && previewMs == null && target === view &&
+                installedTrack == lines().trackId &&
+                (installedTrack == null || installedTrack == playback.currentMediaId)) {
+                target.previewSeek(lineMs)
+                handleTap(target, lineMs, drag = true)
+            }
+        }
         target.onLyricLongPress = { lineMs ->
             target.lineHandledAt = SystemClock.uptimeMillis()
             onLongPress(lineIndexOf(lineMs))
@@ -277,6 +338,8 @@ private class LyricKtHost(
     fun detach(target: OlbyineLyricsView) {
         target.touching = {}
         target.blankTap = {}
+        target.cancelDragSeek()
+        target.onDragSeek = null
         target.onSeek = null
         target.onLyricLongPress = null
         target.playbackPositionReader = null
@@ -309,6 +372,11 @@ private class LyricKtHost(
     fun setResumed(value: Boolean) {
         if (resumed == value) return
         resumed = value
+        if (!value) {
+            view?.cancelDragSeek()
+            firstTapTarget = null
+            onTouching(false)
+        }
         syncNow(discontinuity = false)
     }
 
@@ -316,7 +384,12 @@ private class LyricKtHost(
         playback: PlaybackState,
         offsetMs: Long,
         active: Boolean,
+        dragToPlay: Boolean,
         doubleTapSeek: Boolean,
+        carGestureLock: Boolean,
+        carTouchTopPx: Float,
+        headerFadePx: Float,
+        headerRampPx: Float,
         typography: LyricTypography,
         alignPosition: Float,
         fontWeight: Int,
@@ -325,16 +398,29 @@ private class LyricKtHost(
         lightweight: Boolean,
         showTranslation: Boolean,
         showRoman: Boolean,
+        topInsetPx: Float,
         bottomInsetPx: Float,
         tint: Int?,
+        focusStyle: LyricFocusStyle?,
     ) {
         val offsetChanged = this.offsetMs != offsetMs
+        if (!active || !dragToPlay || playback.currentMediaId != this.playback.currentMediaId || offsetChanged) view?.cancelDragSeek()
         this.playback = playback
         this.offsetMs = offsetMs
+        this.dragToPlay = dragToPlay
         this.active = active
         this.doubleTapSeek = doubleTapSeek
         val target = view ?: return
-        val next = listOf(typography, alignPosition, fontWeight, fontPath, lineBlur, lightweight, showTranslation, showRoman, bottomInsetPx, tint)
+        target.dragSeekEnabled = active && dragToPlay
+        val boundsChanged = target.lockGestureAxis != carGestureLock || target.carTouchTopPx != carTouchTopPx || target.carTouchBottomInsetPx != bottomInsetPx
+        target.lockGestureAxis = carGestureLock
+        target.carTouchTopPx = carTouchTopPx
+        target.carTouchBottomInsetPx = bottomInsetPx
+        target.guideOffsetMs = offsetMs
+        target.topObstructionPx = topInsetPx
+        target.setHeaderOverlayFade(headerFadePx, headerRampPx)
+        val next = listOf(typography, alignPosition, fontWeight, fontPath, lineBlur, lightweight,
+            showTranslation, showRoman, bottomInsetPx, tint, focusStyle)
         if (next != applied) {
             val old = applied
             fun changed(i: Int) = old.getOrNull(i) != next[i] || old.isEmpty()
@@ -349,14 +435,18 @@ private class LyricKtHost(
             }
             if (changed(6) || changed(7)) target.showAnnotations(showTranslation, showRoman)
             if (changed(8)) target.setBottomObstruction(bottomInsetPx)
-            if (changed(9)) {
-                if (tint == null) target.setLayerType(View.LAYER_TYPE_NONE, null)
+            if (changed(9) || changed(10)) {
+                val styleChanged = theme.focusStyle != focusStyle
+                theme.focusStyle = focusStyle
+                if (focusStyle != null || tint == null) target.setLayerType(View.LAYER_TYPE_NONE, null)
                 else target.setLayerType(View.LAYER_TYPE_HARDWARE, Paint().apply {
                     colorFilter = PorterDuffColorFilter(tint, PorterDuff.Mode.SRC_IN)
                 })
+                if (styleChanged) target.refreshFocusAppearance()
             }
             applied = next
         }
+        if (boundsChanged && carGestureLock) applyViewport(target)
         syncNow(discontinuity = offsetChanged)
     }
 
@@ -376,7 +466,16 @@ private class LyricKtHost(
 
     private fun applyViewport(target: OlbyineLyricsView) {
         val height = target.height
-        target.setViewport(if (height > 0) height * alignPosition else null, typography)
+        val focus = when {
+            height <= 0 -> null
+            !target.lockGestureAxis -> height * alignPosition
+            else -> com.olbyine.music.VehiclePlayerPolicy.lyricFocusPx(
+                height.toFloat(), alignPosition, target.carTouchTopPx, target.carTouchBottomInsetPx,
+                android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,
+                    typography.mainTextSizeSp ?: 0f, target.resources.displayMetrics),
+            )
+        }
+        target.setViewport(focus, typography)
     }
 
     private fun syncNow(discontinuity: Boolean) {
@@ -409,10 +508,14 @@ private class LyricKtHost(
         lastSentPlaying = playing
     }
 
-    private fun handleTap(target: OlbyineLyricsView, lineMs: Long) {
+    private fun handleTap(target: OlbyineLyricsView, lineMs: Long, drag: Boolean = false) {
+        if (!active || !resumed || target !== view || installedTrack != lines().trackId) {
+            target.confirmSeek(lyricPosition(), playing)
+            return
+        }
         target.lineHandledAt = SystemClock.uptimeMillis()
         val now = SystemClock.elapsedRealtime()
-        if (doubleTapSeek && !(firstTapTarget == lineMs && now - firstTapAt < 450L)) {
+        if (!drag && doubleTapSeek && !(firstTapTarget == lineMs && now - firstTapAt < 450L)) {
             // 双击跳转模式下第一次点击只显示控件，并撤销组件已经进入的预览状态
             firstTapTarget = lineMs
             firstTapAt = now

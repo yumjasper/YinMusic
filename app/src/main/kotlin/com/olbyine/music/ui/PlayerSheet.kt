@@ -171,6 +171,7 @@ internal fun PlayerSheetHost(
     overlay: @Composable (BackdropSource) -> Unit = {},
     gesturesEnabled: () -> Boolean = { true },
     split: Boolean = false,
+    lyricsOnly: Boolean = false,
 ) {
     val exclusions = remember { GestureExclusions() }
     val contentSource = rememberBackdropSource()
@@ -182,6 +183,8 @@ internal fun PlayerSheetHost(
     val currentPagerReleased by rememberUpdatedState(onPagerReleased)
     val currentGesturesEnabled by rememberUpdatedState(gesturesEnabled)
     val currentSplit by rememberUpdatedState(split)
+    val currentCar by rememberUpdatedState(LocalCarLayout.current)
+    val currentLyricsOnly by rememberUpdatedState(lyricsOnly)
     val density = LocalDensity.current
     val currentArtworkBounds by rememberUpdatedState(collapsedArtworkBounds)
     val currentBounds: () -> Rect = {
@@ -219,7 +222,7 @@ internal fun PlayerSheetHost(
                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                     val rootPoint = hostCoordinates[0]?.takeIf { it.isAttached }?.localToRoot(down.position) ?: down.position
                     if (exclusions.contains(rootPoint)) return@awaitEachGesture
-                    if (!currentGesturesEnabled()) return@awaitEachGesture
+                    if (!currentGesturesEnabled() || currentLyricsOnly) return@awaitEachGesture
                     val page = kotlin.math.round(pager.value).toInt().coerceIn(-1, 1)
                     val offPlayer = page != 0 || (currentSplit && down.position.x > size.width / 2f)
                     val fromTop = down.position.y < topRegion
@@ -245,7 +248,7 @@ internal fun PlayerSheetHost(
                                     horizontal && page == 0 && total.x > 0f && currentInfoAvailable -> DragAxis.PAGER
                                     horizontal && page == 1 && total.x > 0f -> DragAxis.PAGER
                                     horizontal && page == -1 && total.x < 0f -> DragAxis.PAGER
-                                    vertical && total.y > 0f && (!offPlayer || fromTop) -> DragAxis.SHEET
+                                    vertical && total.y > 0f && (!offPlayer || (fromTop && !currentCar)) -> DragAxis.SHEET
                                     horizontal && page == 0 && !currentSplit -> {
                                         towardMissing = true
                                         edgeJob[0]?.cancel()
@@ -345,6 +348,7 @@ internal fun PlayerSheetHost(
                     val p = sheet.value.coerceIn(0f, 1f)
                     translationY = cardRect(p, currentBounds(), size).top
                 }) { background() }
+                if (!lyricsOnly) {
                 Box(pagesLayer) {
                 Box(if (split) Modifier.fillMaxHeight().fillMaxWidth(.5f).clipToBounds() else Modifier.fillMaxSize()) {
                     if (infoPage != null) {
@@ -369,10 +373,12 @@ internal fun PlayerSheetHost(
                 }
                 }
                 }
+                }
                 if (lyricsPage != null) {
                     Box(pagesLayer) {
                         Box(
-                            if (split) Modifier.fillMaxHeight().fillMaxWidth(.5f).align(Alignment.CenterEnd)
+                            if (lyricsOnly) Modifier.fillMaxSize()
+                            else if (split) Modifier.fillMaxHeight().fillMaxWidth(.5f).align(Alignment.CenterEnd)
                             else Modifier.fillMaxSize().graphicsLayer {
                                 val q = pager.value.coerceIn(0f, 1f)
                                 translationX = (1f - q) * size.width

@@ -47,6 +47,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
@@ -86,8 +87,8 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalAccessibilityManager
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.olbyine.music.OnlineLyricsUiState
@@ -113,6 +114,7 @@ internal fun LyricsPage(
     offsetMs: Long,
     onBack: () -> Unit,
     onSeek: (Long) -> Unit,
+    onLyricJump: (Long) -> Unit,
     onImportLyrics: () -> Unit,
     onSearchLyrics: (LyricsSearchSource) -> Unit,
     lyricsSourceVisible: Boolean,
@@ -146,6 +148,8 @@ internal fun LyricsPage(
     var lyricPickIndex by remember(track.id) { mutableStateOf<Int?>(null) }
     val listening = externalStatus != null
     val togetherState = LocalListenTogether.current?.state?.collectAsStateWithLifecycle()?.value
+    val car = LocalCarLayout.current
+    val vehicleWindow = car
     val seekEnabled = togetherState?.room == null
     var queueVisible by remember { mutableStateOf(false) }
     val openQueue = LocalQueuePanel.current
@@ -171,9 +175,9 @@ internal fun LyricsPage(
         interactionRevision++
     }
     val openModeMenu = rememberPlayModeMenu(playback.playMode()) { mode -> revealControls(); onPlayMode(mode) }
-    LaunchedEffect(visible) { if (!visible) controlsVisible = true }
-    LaunchedEffect(track.id, visible, controlsVisible, pointerHeld, interactionRevision, queueVisible, lyricsSourceVisible, idleTimeout, popupOpen) {
-        if (visible && controlsVisible && !pointerHeld && !queueVisible && !lyricsSourceVisible && !popupOpen) {
+    LaunchedEffect(visible, vehicleWindow) { if (!visible || vehicleWindow) controlsVisible = true }
+    LaunchedEffect(track.id, visible, controlsVisible, pointerHeld, interactionRevision, queueVisible, lyricsSourceVisible, idleTimeout, popupOpen, vehicleWindow) {
+        if (!vehicleWindow && visible && controlsVisible && !pointerHeld && !queueVisible && !lyricsSourceVisible && !popupOpen) {
             delay(idleTimeout)
             controlsVisible = false
         }
@@ -214,20 +218,34 @@ internal fun LyricsPage(
             },
     ) {
         // 手机横屏：左侧固定一栏放封面、标题、进度和播控，右侧整列都给歌词，顶栏只留图标
-        val landscape = !split && maxWidth > maxHeight && maxHeight < 500.dp
-        val mvOn = mvStyle != null && hasLyrics && document.isSynchronized && document.lines.isNotEmpty()
+        val landscape = !car && !split && maxWidth > maxHeight && maxHeight < 500.dp
+        val mvOn = !car && mvStyle != null && hasLyrics && document.isSynchronized && document.lines.isNotEmpty()
         // MV 歌词的横屏：不要左边那栏，画面固定成 16:9（1920×1080 的比例）居中，两边留黑，播控点一下才浮出来
         val mvWide = landscape && mvOn
         val panelWidth = if (landscape && !mvWide) minOf(maxWidth * .40f, 380.dp) else 0.dp
         val mvFrameWidth = minOf(maxWidth, maxHeight * 16f / 9f)
+        val compactHeader = if (landscape) 52.dp else 64.dp
+        val footerWidth = if (car) com.olbyine.music.VehiclePlayerPolicy.lyricControlWidthDp(maxWidth.value, maxHeight.value).dp else maxWidth
+        val footerSidePadding = com.olbyine.music.VehiclePlayerPolicy.LYRIC_FOOTER_SIDE_PADDING_DP.dp
+        val readerInset = if (car) com.olbyine.music.VehiclePlayerPolicy.lyricContentInsetDp(
+            with(density) { maxWidth.toPx() },
+            with(density) { (footerWidth - footerSidePadding * 2f).coerceAtLeast(1.dp).toPx() },
+            LocalContext.current.resources.displayMetrics.density,
+            if (document.isSynchronized) 32f else 24f
+        ) else null
+        val contentBottom = if (landscape) 0.dp else controlsHeightDp.dp
+        val translationSpace = if (vehicleWindow && (hasTranslation || hasRoman)) 42.dp else 0.dp
         val lyricArea = when {
             mvWide -> Modifier.align(Alignment.Center).width(mvFrameWidth).height(mvFrameWidth * 9f / 16f)
+            vehicleWindow -> Modifier.fillMaxSize().padding(start = panelWidth)
+                .statusBarsPadding().navigationBarsPadding()
+                .padding(top = compactHeader, bottom = contentBottom + translationSpace)
             landscape -> Modifier.fillMaxSize().padding(start = panelWidth)
             else -> Modifier.fillMaxSize()
         }
         if (mvWide) Box(Modifier.fillMaxSize().background(Color.Black))
-        val emptyPadTop = if (landscape) 56.dp else 64.dp
-        val emptyPadBottom = if (landscape) 24.dp else 200.dp
+        val emptyPadTop = if (vehicleWindow) 0.dp else if (landscape) 56.dp else 64.dp
+        val emptyPadBottom = if (vehicleWindow) 0.dp else if (landscape) 24.dp else 200.dp
         if (landscape && !mvWide) {
             LandscapeLyricsPanel(
                 track = track,
@@ -271,7 +289,7 @@ internal fun LyricsPage(
                     )
                 }
             }
-        } else if (mvStyle != null && document.isSynchronized && document.lines.isNotEmpty()) {
+        } else if (!car && mvStyle != null && document.isSynchronized && document.lines.isNotEmpty()) {
             MvLyricsView(
                 document = document,
                 playback = playback,
@@ -309,9 +327,13 @@ internal fun LyricsPage(
                 fontPath = fontPath,
                 inactiveOpacity = inactiveOpacity,
                 lineGap = lineGap,
+                sideInsetDp = readerInset,
+                carGestureLock = car,
+                enhancedCurrentLine = true,
                 offsetMs = offsetMs,
+                dragToPlay = seekEnabled && document.isSynchronized,
                 onLineTap = { position ->
-                    if (seekEnabled && position != null) onSeek(position)
+                    if (seekEnabled && position != null) onLyricJump(position)
                     revealControls()
                 },
                 onLongPress = { index -> lyricPickIndex = index; revealControls(); lyricPicker = true },
@@ -322,9 +344,12 @@ internal fun LyricsPage(
                         if (touching) controlsVisible = true
                     }
                 },
-                modifier = lyricArea,
+                // Keep the native timed reader on the original full-height phone canvas.
+                // Header/footer are overlays, not a second inset around the reader.
+                modifier = if (vehicleWindow) Modifier.fillMaxSize() else lyricArea,
                 active = visible,
-                fadeTopDp = statusTopDp + if (landscape) 52f else 64f,
+                carTouchTopDp = if (vehicleWindow) statusTopDp + compactHeader.value else 0f,
+                headerOverlayFadeDp = if (controlsVisible) statusTopDp + compactHeader.value else 0f,
                 fadeBottomDp = if (controlsVisible && !split && !landscape) navBottomDp + controlsHeightDp else navBottomDp + 12f,
                 lineBlur = lineBlur,
                 playedOpacity = playedOpacity,
@@ -332,12 +357,12 @@ internal fun LyricsPage(
                 showTranslation = showTranslation,
                 showRoman = showRoman,
                 subScale = subScale,
-                doubleTapSeek = doubleTapSeek && seekEnabled,
+                doubleTapSeek = !car && doubleTapSeek && seekEnabled,
                 alignPosition = alignPosition,
             )
         }
 
-        Box(Modifier.fillMaxWidth().padding(start = panelWidth).statusBarsPadding().height(if (landscape) 52.dp else 64.dp)) {
+        Box(Modifier.fillMaxWidth().padding(start = panelWidth).statusBarsPadding().height(compactHeader)) {
             androidx.compose.animation.AnimatedVisibility(
                 visible = controlsVisible,
                 enter = fadeIn(tween(200, easing = OlbyineTokens.Motion.easeOut)),
@@ -355,7 +380,7 @@ internal fun LyricsPage(
                     queueAvailable = queue.isNotEmpty(),
                     onQueue = { revealControls(); openQueue?.invoke() ?: run { queueVisible = true } },
                     lyricTools = !listening,
-                    onMvMenu = if(onMvStyle!=null && document.isSynchronized && document.lines.isNotEmpty()) {
+                    onMvMenu = if(!car && onMvStyle!=null && document.isSynchronized && document.lines.isNotEmpty()) {
                         { revealControls(); mvMenu=true }
                     } else null,
                 )
@@ -435,6 +460,7 @@ internal fun LyricsPage(
         Box(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding()
                 .then(if (mvWide) Modifier.padding(horizontal = ((maxWidth - 620.dp) / 2).coerceAtLeast(0.dp)) else Modifier),
+            contentAlignment = if (car) Alignment.Center else Alignment.TopStart,
         ) {
             androidx.compose.animation.AnimatedVisibility(
                 visible = controlsVisible && !split && (!landscape || mvWide),
@@ -444,9 +470,10 @@ internal fun LyricsPage(
                     slideOutVertically(tween(200, easing = OlbyineTokens.Motion.easeOut)) { it / 8 },
             ) {
                 Column(
-                    Modifier.fillMaxWidth()
+                    Modifier.then(if (car) Modifier.widthIn(max = footerWidth) else Modifier)
+                        .fillMaxWidth()
                         .onSizeChanged { controlsHeightDp = with(density) { it.height.toDp().value.toInt() } }
-                        .padding(start = 26.dp, end = 26.dp, top = 4.dp, bottom = 10.dp),
+                        .padding(start = footerSidePadding, end = footerSidePadding, top = 4.dp, bottom = 10.dp),
                 ) {
                     SeekBar(playback, track.durationMs, onSeek = { revealControls(); onSeek(it) })
                     TransportControls(
@@ -572,14 +599,17 @@ private fun LyricsTopBar(
         Modifier.fillMaxSize().padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        GhostIconButton(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, "返回播放页", onBack, size = 46.dp, iconSize = 32.dp, tint = ink)
+        val car = LocalCarLayout.current
+        GhostIconButton(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, if (car) "返回" else "返回播放页", onBack, size = 46.dp, iconSize = 32.dp, tint = ink)
         if (track != null && compact) {
             // 横屏左栏已经显示封面和歌名，这里只留按钮
             Spacer(Modifier.weight(1f))
             if (onFavorite != null) FavoriteButton(track.favorite, onFavorite, tint = ink, size = 44.dp)
         } else if (track != null) {
-            TrackArtwork(track, Modifier.size(42.dp), OlbyineTokens.Corner.thumb)
-            Spacer(Modifier.width(12.dp))
+            if (!car) {
+                TrackArtwork(track, Modifier.size(42.dp), OlbyineTokens.Corner.thumb)
+                Spacer(Modifier.width(12.dp))
+            }
             Column(Modifier.weight(1f)) {
                 Text(
                     track.title,

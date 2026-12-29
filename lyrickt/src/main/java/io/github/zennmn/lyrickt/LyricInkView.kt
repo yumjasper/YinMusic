@@ -309,6 +309,10 @@ internal class LyricInkView(
     }
     private val backgroundSlide = ScalarSpring(-80f)
     private var foregroundPivotX = 0f
+    private var focusScaleLimit = 1f
+    private var focusPivotY = 0f
+    internal val isEnhancedFocus: Boolean
+        get() = theme.focusStyle != null && emphasized && !isStatic && line != null
     private var foregroundPivotY = 0f
     private var backingPivotX = 0f
     private var backingPivotY = 0f
@@ -450,7 +454,8 @@ internal class LyricInkView(
             typography.textSizeOffsetSp != value.textSizeOffsetSp ||
             typography.leftContentInsetDp != value.leftContentInsetDp ||
             typography.rightContentInsetDp != value.rightContentInsetDp ||
-            typography.inlinePronunciationLayout != value.inlinePronunciationLayout
+            typography.inlinePronunciationLayout != value.inlinePronunciationLayout ||
+            typography.vehicleReadingColumn != value.vehicleReadingColumn
         typography = value
         if (layoutChanged) invalidateLayout()
     }
@@ -567,7 +572,11 @@ internal class LyricInkView(
         val presentationChanged = !scaleInitialized || foregroundActive != this.emphasized ||
             playing != wasPlaying ||
             (shouldSnap && (lineScale.moving() || mainInk.moving(now) || backingInk.moving(now)))
-        val target = if (isStatic || mainRenderActive || !playing) 1f else LyricMotion.normalScale
+        val target = when {
+            theme.focusStyle != null && foregroundActive && !isStatic && line != null -> LyricFocusStyle.TARGET_SCALE
+            isStatic || mainRenderActive || !playing -> 1f
+            else -> LyricMotion.normalScale
+        }
         val backingTarget = if (isStatic || backingActive || !playing) 1f else .75f
         val mainInkChanged = mainInk.set(mainRenderActive, now, shouldSnap)
         val highlightBacking = backingActive && emphasized
@@ -750,9 +759,17 @@ internal class LyricInkView(
 
     private fun currentScale(now: Long): Float {
         if (isStatic) return 1f
-        return lineScale.current(now)
+        return lineScale.current(now).coerceAtMost(if (theme.focusStyle != null) focusScaleLimit else Float.MAX_VALUE)
     }
     internal val currentLineScale: Float get() = currentScale(SystemClock.uptimeMillis())
+
+    internal fun refreshFocusAppearance() {
+        // Host can enable the style after the first holder has already bound.
+        if (emphasized && !isStatic && line != null) {
+            lineScale.set(if (theme.focusStyle != null) LyricFocusStyle.TARGET_SCALE else 1f)
+        }
+        invalidate()
+    }
 
     private fun currentAlpha(now: Long): Float = mainInk.sample(now)
 
@@ -1466,7 +1483,9 @@ internal class LyricInkView(
                 backingPivotY = (voiceTop + y) / 2f
                 backingWrapperPivotY = if (renderBackgroundAbove) y else voiceTop
                 backingPivotX = if (isWord) {
-                    if (wordRightAligned) frameRight else frameLeft
+                    if (typography.vehicleReadingColumn)
+                        LyricFocusStyle.readingColumnPivot(x, available.toFloat(), wordRightAligned)
+                    else if (wordRightAligned) frameRight else frameLeft
                 } else x + if (rightAligned) available else 0
             }
         }
@@ -1502,11 +1521,31 @@ internal class LyricInkView(
         if (!isStatic && model != null) {
             val mainRightAligned = if (isWord) wordRightAligned else
                 duetRightAligned ?: startsRtl(model.main.text)
-            foregroundPivotX = if (mainRightAligned) frameRight else frameLeft
+            foregroundPivotX = if (typography.vehicleReadingColumn)
+                LyricFocusStyle.readingColumnPivot(x, available.toFloat(), mainRightAligned)
+            else if (mainRightAligned) frameRight else frameLeft
             foregroundPivotY = (foregroundTop + y) / 2f
         }
         val bottomPadding = dp(if (isStatic) 4f else LyricMotion.karaokeRowBottomPaddingDp)
         val mainBottom = y
+        // Same base layout for every row. Expand only inside existing padding and
+        // measured horizontal room; a long/wrapped or translated line stays stable.
+        val mainBlocks = blocks.filterNot { it.backing }
+        val inkLeft = mainBlocks.minOfOrNull { block ->
+            val left = if (block.bands.isEmpty()) (0 until block.layout.lineCount).minOf { block.layout.getLineLeft(it) }
+                else block.bands.minOf { it.inkBounds.left }
+            block.x + left * block.scaleX
+        } ?: foregroundPivotX
+        val inkRight = mainBlocks.maxOfOrNull { block ->
+            val right = if (block.bands.isEmpty()) (0 until block.layout.lineCount).maxOf { block.layout.getLineRight(it) }
+                else block.bands.maxOf { it.inkBounds.left + it.inkBounds.width }
+            block.x + right * block.scaleX
+        } ?: foregroundPivotX
+        focusPivotY = foregroundTop
+        focusScaleLimit = LyricFocusStyle.fitScale(
+            foregroundPivotX, focusPivotY, inkLeft, inkRight, foregroundTop, mainBottom,
+            0f, width.toFloat(), foregroundTop, mainBottom + bottomPadding,
+        )
         collapsedContentHeight = (mainBottom + bottomPadding - backgroundAboveHeightPx).roundToInt()
         expandedContentHeight = if (!interlude && model != null && hasBackground && backgroundVisible &&
             !renderBackgroundAbove) {
@@ -1936,6 +1975,8 @@ internal class LyricInkView(
         val backingSample = if (sampleBacking) backingSweep?.sample(backingTime) else null
         val backingReadingSample = if (sampleBacking) backingReadingSweep?.sample(backingTime) else null
         val scale = if (isStatic) 1f else currentScale(now)
+        val appearance = theme.focusStyle
+        val focusStyle = appearance.takeIf { isEnhancedFocus }
         // Match the upper XBG's spring-driven margin. Its fade is independent of geometry.
         val backgroundAboveShift = -backgroundAboveHeightPx * (1f - reveal)
         val saved = canvas.save()
@@ -1962,7 +2003,7 @@ internal class LyricInkView(
                 }
             } else if (wordContainerMode) {
                 canvas.translate(0f, backgroundAboveShift)
-                canvas.scale(scale, scale, foregroundPivotX, foregroundPivotY)
+                canvas.scale(scale, scale, foregroundPivotX, if (scale > 1f && theme.focusStyle != null) focusPivotY else foregroundPivotY)
             }
         }
         var hasRetiringMotion = false
@@ -1981,7 +2022,10 @@ internal class LyricInkView(
             canvas.translate(block.x, block.y)
             if (block.scaleX != 1f) canvas.scale(block.scaleX, 1f)
             if (isStatic) {
+                val old = block.paint.color
+                if (appearance?.legacyTint != null) block.paint.color = (appearance.base and 0x00ffffff) or (old and 0xff000000.toInt())
                 block.layout.draw(canvas)
+                block.paint.color = old
             } else if (block.bands.isEmpty()) {
                 val baseAlpha = when {
                     block.writerCredit -> LyricMotion.secondaryTextAlpha
@@ -1991,6 +2035,12 @@ internal class LyricInkView(
                     block.backing -> backingPalette.bright
                     else -> mainPalette.bright
                 }
+                val oldColor = block.paint.color
+                if (appearance != null) {
+                    block.paint.color = if (focusStyle != null && !block.backing && !block.translation &&
+                        !block.pronunciation && !block.writerCredit && !block.attribution)
+                        focusStyle.accent else appearance.base
+                }
                 block.paint.alpha = baseAlpha
                 if (block.attribution && attributionBadge != null) {
                     val badgeWidth = dp(18f).roundToInt()
@@ -1999,6 +2049,7 @@ internal class LyricInkView(
                     attributionBadge.draw(canvas)
                 }
                 block.layout.draw(canvas)
+                block.paint.color = oldColor
                 block.paint.alpha = 255
             } else {
                 val voiceSample = if (block.backing) backingSample else mainSample
@@ -2009,7 +2060,7 @@ internal class LyricInkView(
                 val active = if (block.backing) backingHighlighted else emphasized
                 for (bandIndex in block.bands.indices) {
                     hasRetiringMotion = paintBand(canvas, block, block.bands[bandIndex], sample, palette,
-                        active, retirement, now) ||
+                        active, retirement, now, appearance) ||
                         hasRetiringMotion
                 }
             }
@@ -2032,6 +2083,7 @@ internal class LyricInkView(
         active: Boolean,
         retirement: WordRetirement?,
         now: Long,
+        appearance: LyricFocusStyle?,
     ): Boolean {
         if (band.glyphs.isEmpty()) return false
         val em = block.paint.textSize
@@ -2046,19 +2098,20 @@ internal class LyricInkView(
         // already-started emphasis keeps its own clock after the row starts dimming.
         val emphasisTime = ordinaryTime + returningFor
         val animated = !reduceMotion && (active || retirement != null)
-        val textureAlpha = applyInkMask(texturePaint, band.sweep, sample,
-            palette.bright, palette.dark, left, right)
+        val focus = appearance.takeIf { isEnhancedFocus && !block.backing && !block.translation && !block.pronunciation }
+        val dark = if (focus != null) maxOf(palette.dark, minOf(palette.bright, LyricFocusStyle.UPCOMING_ALPHA)) else palette.dark
+        val textureAlpha = applyColoredInk(texturePaint, band.sweep, sample,
+            palette.bright, dark, left, right, focus, appearance?.base ?: Color.WHITE)
         val gradient = texturePaint.shader
         // The resting copy in AMLL has no shadow. Giving the glow its resting
         // alpha would keep a visible halo right up to the end of the fade.
         val glowAlpha = when {
             !animated || band.glyphs.first().emphasis == null || palette.maskBright == 0 -> 0
             palette.dim == 0 -> {
-                glowPaint.shader = gradient
-                textureAlpha
+                applyColoredInk(glowPaint, band.sweep, sample, palette.bright, palette.dark, left, right, null, appearance?.base ?: Color.WHITE)
             }
-            else -> applyInkMask(glowPaint, band.sweep, sample,
-                palette.maskBright, palette.maskDark, left, right)
+            else -> applyColoredInk(glowPaint, band.sweep, sample,
+                palette.maskBright, palette.maskDark, left, right, null, appearance?.base ?: Color.WHITE)
         }
         val saved = canvas.save()
         canvas.clipRect(left, top, right, bottom)
@@ -2099,20 +2152,60 @@ internal class LyricInkView(
                 texturePaint.shader = null
                 canvas.saveLayer(left, top, right, bottom, null)
             } else -1
+            if (glyph.ink.colorGlyph && appearance?.legacyTint != null) {
+                texturePaint.colorFilter = android.graphics.PorterDuffColorFilter(appearance.base, android.graphics.PorterDuff.Mode.SRC_IN)
+            }
             glyph.ink.drawBody(canvas, texturePaint, textureAlpha, scale, shiftX, shiftY,
                 warmHalo = warmHalo, retainTexture = keepGlyphTextures)
+            texturePaint.colorFilter = null
             if (colorLayer != -1) {
-                mask.shader = gradient
+                val alpha = applyInkMask(mask, band.sweep, sample, palette.bright, dark, left, right)
+                mask.alpha = alpha
                 canvas.drawRect(left, top, right, bottom, mask)
+                mask.alpha = 255
                 mask.shader = null
                 canvas.restoreToCount(colorLayer)
                 texturePaint.shader = gradient
             }
         }
         texturePaint.shader = null
+        texturePaint.color = Color.WHITE
         glowPaint.shader = null
+        glowPaint.color = Color.WHITE
         canvas.restoreToCount(saved)
         return hasRetiringMotion
+    }
+
+    /** Uses the original voice cursor and feather; color does not create timing. */
+    private fun applyColoredInk(
+        paint: Paint, sweep: LyricSweepBand?, sample: LyricSweepSample?,
+        bright: Int, dark: Int, left: Float, right: Float, focus: LyricFocusStyle?, base: Int,
+    ): Int {
+        if (focus == null && base == Color.WHITE) return applyInkMask(paint, sweep, sample, bright, dark, left, right)
+        paint.shader = null
+        paint.color = base
+        fun argb(color: Int, alpha: Int) = (color and 0x00ffffff) or (alpha shl 24)
+        if (sweep == null || sample == null) {
+            // A line-timed row has one solid emphasis, never a synthetic sweep.
+            paint.color = focus?.accent ?: base
+            return dark
+        }
+        val center = sweep.center(sample)
+        val a = center - sweep.halfFeather
+        val b = center + sweep.halfFeather
+        if (b <= left) return dark
+        val lit = focus?.lit ?: base
+        val accent = focus?.accent ?: base
+        if (a >= right) {
+            paint.shader = LinearGradient(left, 0f, right.coerceAtLeast(left + 1f), 0f,
+                argb(lit, bright), argb(accent, bright), Shader.TileMode.CLAMP)
+        } else {
+            val start = minOf(left, a - 1f)
+            paint.shader = LinearGradient(start, 0f, b, 0f,
+                intArrayOf(argb(lit, bright), argb(accent, bright), argb(base, dark)),
+                floatArrayOf(0f, (a - start) / (b - start), 1f), Shader.TileMode.CLAMP)
+        }
+        return 255
     }
 
     /** Projects the same moving feather into each band with fixed brightness levels. */

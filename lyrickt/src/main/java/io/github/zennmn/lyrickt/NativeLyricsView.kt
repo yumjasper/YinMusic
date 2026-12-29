@@ -337,6 +337,60 @@ open class NativeLyricsView @JvmOverloads constructor(
     var onSeek: ((Long) -> Unit)? = null
     var onLyricLongPress: ((Long) -> Boolean)? = null
     var onUserScroll: (() -> Unit)? = null
+    /** Optional direct seek; only a real, consumed one-finger drag may commit. */
+    var onDragSeek: ((Long) -> Unit)? = null
+    var dragSeekEnabled = false
+    var guideOffsetMs = 0L
+    var topObstructionPx = 0f
+        set(value) { if (value != field) { field = value; invalidate() } }
+    private val guidePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var dragCandidate = false
+    private var userScrolled = false
+
+    fun cancelDragSeek() {
+        if (userScrolled) invalidate()
+        dragCandidate = false
+        userScrolled = false
+    }
+
+    private fun selectedTimestamp(guide: Canvas? = null): Long? {
+        var highlighted: View? = null
+        val axis = (focusCenter ?: height * .5f).coerceIn(0f, height.toFloat())
+        var nearest: Long? = null
+        var distance = Float.MAX_VALUE
+        for (i in 0 until childCount) {
+            val child = getChildAt(i) as? LyricInkView ?: continue
+            val index = rows.getOrNull(getChildAdapterPosition(child))?.line ?: continue
+            val stamp = displayLines.getOrNull(index)?.begin ?: continue
+            if (stamp < 0L || !child.rowActivationAllowed || child.y >= visibleBottom || child.y + child.height <= topObstructionPx) continue
+            val delta = kotlin.math.abs(child.y + child.height * .5f - axis)
+            if (delta < distance) { distance = delta; nearest = stamp; highlighted = child }
+        }
+        if (guide != null && nearest != null && highlighted != null) {
+            val row = highlighted
+            val seconds = (nearest - guideOffsetMs).coerceAtLeast(0L) / 1000
+            val label = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
+            val unit = resources.displayMetrics.density
+            val radius = 12f * unit
+            val ink = guidePaint
+            ink.style = Paint.Style.FILL
+            ink.color = 0x423ca9e8
+            guide.drawRoundRect(5f * unit, row.y, width - 5f * unit, row.y + row.height, radius, radius, ink)
+            ink.style = Paint.Style.STROKE
+            ink.strokeWidth = 2f * unit
+            ink.color = 0xff7bdfff.toInt()
+            guide.drawRoundRect(5f * unit, row.y, width - 5f * unit, row.y + row.height, radius, radius, ink)
+            ink.style = Paint.Style.FILL
+            ink.textSize = 18f * unit
+            val end = width - 10f * unit
+            val start = end - ink.measureText(label) - 24f * unit
+            val baseline = (row.y - 8f * unit).coerceAtLeast(maxOf(topObstructionPx, headerClearPx) + 23f * unit)
+            guide.drawRoundRect(start, baseline - 21f * unit, end, baseline + 6f * unit, radius, radius, ink)
+            ink.color = 0xff082433.toInt()
+            guide.drawText(label, start + 12f * unit, baseline, ink)
+        }
+        return nearest
+    }
 
     val visibleLyricCount: Int
         get() = (0 until childCount).count { getChildAt(it).contentDescription?.isNotBlank() == true }
@@ -386,6 +440,7 @@ open class NativeLyricsView @JvmOverloads constructor(
             }
 
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                if (dragCandidate && touched && scrollState == SCROLL_STATE_DRAGGING && dy != 0) userScrolled = true
                 refreshScrollBar()
                 scheduleFrame()
             }
@@ -403,6 +458,7 @@ open class NativeLyricsView @JvmOverloads constructor(
 
     private fun installSong(value: PreparedSong?, positionMs: Long?, playing: Boolean,
         allowBackwardCorrection: Boolean): Unit = traced("LyricKt.install") {
+        cancelDragSeek()
         stopScroll()
         finishMoves()
         clock.reset()
@@ -443,6 +499,7 @@ open class NativeLyricsView @JvmOverloads constructor(
     }
 
     fun replacePreparedSong(value: PreparedSong) {
+        cancelDragSeek()
         val previous = document
         if (previous == null) {
             setPreparedSong(value)
@@ -616,6 +673,7 @@ open class NativeLyricsView @JvmOverloads constructor(
         if (bottomObstruction == next) return
         bottomObstruction = next
         updateViewport()
+        if (typography.vehicleReadingColumn && !browsing && !touched) requestLayout()
         invalidate()
         scheduleFrame()
     }
@@ -991,7 +1049,14 @@ open class NativeLyricsView @JvmOverloads constructor(
     }
 
     private fun focusTop(view: View): Float = focusCenter
-        ?.let { it.coerceIn(0f, height.toFloat()) - view.height * .5f }
+        ?.let {
+            if (typography.vehicleReadingColumn)
+                LyricFocusStyle.visibleGroupTop(
+                    it, view.height.toFloat(), height.toFloat(),
+                    maxOf(topObstructionPx, headerFadeEnd), visibleBottom,
+                )
+            else it.coerceIn(0f, height.toFloat()) - view.height * .5f
+        }
         ?: paddingTop.toFloat()
 
     private fun motionLayoutSpace(move: Move, viewportHeight: Int): MotionLayoutSpace? =
@@ -1307,13 +1372,27 @@ open class NativeLyricsView @JvmOverloads constructor(
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> touched = true
+            MotionEvent.ACTION_DOWN -> {
+                touched = true
+                userScrolled = false
+                dragCandidate = dragSeekEnabled && onDragSeek != null && timeline != null && document?.timing != "None"
+            }
+            MotionEvent.ACTION_POINTER_DOWN -> cancelDragSeek()
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> touched = false
         }
+        // Resolve at release, before RecyclerView can fling past the chosen row.
+        val commit = event.actionMasked == MotionEvent.ACTION_UP && dragCandidate && userScrolled &&
+            isAttachedToWindow && hasWindowFocus() && isShown && !isLayoutSuppressed
+        val stamp = if (commit) selectedTimestamp() else null
+        if (!touched) cancelDragSeek()
         val handled = if (event.actionMasked == MotionEvent.ACTION_UP) {
             traced("LyricKt.touch.up") { super.dispatchTouchEvent(event) }
         } else super.dispatchTouchEvent(event)
         if (event.actionMasked == MotionEvent.ACTION_DOWN && !handled) touched = false
+        if (stamp != null) {
+            stopScroll()
+            onDragSeek?.invoke(stamp)
+        }
         if (event.actionMasked == MotionEvent.ACTION_DOWN || event.actionMasked == MotionEvent.ACTION_UP ||
             event.actionMasked == MotionEvent.ACTION_CANCEL) updateIdle()
         return handled
@@ -1328,7 +1407,13 @@ open class NativeLyricsView @JvmOverloads constructor(
         scheduleFrame()
     }
 
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        if (!hasWindowFocus) cancelDragSeek()
+        super.onWindowFocusChanged(hasWindowFocus)
+    }
+
     override fun onDetachedFromWindow() {
+        cancelDragSeek()
         removeCallbacks(animateFrame)
         removeCallbacks(expireClickPreview)
         framePosted = false
@@ -1387,27 +1472,61 @@ open class NativeLyricsView @JvmOverloads constructor(
             val bottom = visibleBottom
             if (bottom <= 0f) return@traced
             val clip = canvas.save()
-            canvas.clipRect(0f, 0f, width.toFloat(), bottom)
+            canvas.clipRect(0f, topObstructionPx, width.toFloat(), bottom)
             dispatchDrawBody(canvas, bottom)
+            if (dragCandidate && userScrolled) selectedTimestamp(canvas)
             canvas.restoreToCount(clip)
         }
     }
 
+    private val overlayFade = Paint().apply {
+        xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_IN)
+    }
+    private var headerFadeEnd = 0f
+    private var headerClearPx = 0f
+
+    /** Fade under the title. The ordinary phone layout stays intact; a vehicle reading column rechecks its actual measured focused group. */
+    public fun setHeaderOverlayFade(clearPx: Float, rampPx: Float) {
+        val clear = clearPx.coerceAtLeast(0f)
+        val end = if (clear == 0f) 0f else clear + rampPx.coerceAtLeast(1f)
+        if (headerClearPx == clear && headerFadeEnd == end) return
+        headerClearPx = clear
+        headerFadeEnd = end
+        overlayFade.shader = if (end > 0f) LinearGradient(0f, clear, 0f, end,
+            Color.TRANSPARENT, Color.BLACK, Shader.TileMode.CLAMP) else null
+        if (typography.vehicleReadingColumn && !browsing && !touched) requestLayout()
+        invalidate()
+    }
+
     private fun dispatchDrawBody(canvas: Canvas, bottom: Float) {
-        if (verticalFade.shader == null || !fadeOverlapsVisibleContent()) {
+        val originalFade = verticalFade.shader != null && fadeOverlapsVisibleContent()
+        val headerFade = headerFadeEnd > 0f
+        if (!originalFade && !headerFade) {
             drawRowsAndDots(canvas)
             return
         }
         frameWork?.let { it.fadeLayers++ }
         val layer = canvas.saveLayer(0f, 0f, width.toFloat(), bottom, null)
         drawRowsAndDots(canvas)
-        if (horizontalFadeWidth > 0f) {
-            canvas.drawRect(0f, 0f, horizontalFadeWidth, bottom, horizontalFade)
-            canvas.drawRect(width - horizontalFadeWidth, 0f, width.toFloat(), bottom, horizontalFade)
-        } else {
-            canvas.drawRect(0f, 0f, width.toFloat(), topFadeEnd, verticalFade)
+        if (originalFade) {
+            if (horizontalFadeWidth > 0f) {
+                canvas.drawRect(0f, 0f, horizontalFadeWidth, bottom, horizontalFade)
+                canvas.drawRect(width - horizontalFadeWidth, 0f, width.toFloat(), bottom, horizontalFade)
+            } else canvas.drawRect(0f, 0f, width.toFloat(), topFadeEnd, verticalFade)
         }
+        if (headerFade) canvas.drawRect(0f, 0f, width.toFloat(), minOf(headerFadeEnd, bottom), overlayFade)
         canvas.restoreToCount(layer)
+    }
+
+    /** Appearance changes do not rebind the song, remeasure rows or change the media clock. */
+    public fun refreshFocusAppearance() {
+        for (i in 0 until childCount) {
+            val child = getChildAt(i)
+            if (child is LyricInkView) child.refreshFocusAppearance()
+            else if (child is LyricInterludeView) child.setInkColor(theme.focusStyle?.base ?: Color.WHITE)
+            else child.invalidate()
+        }
+        invalidate()
     }
 
     private fun drawRowsAndDots(canvas: Canvas) {
@@ -1419,7 +1538,7 @@ open class NativeLyricsView @JvmOverloads constructor(
             gapDismissal = null
             return
         }
-        dismissal.dots.draw(canvas, dismissal.top, opacity)
+        dismissal.dots.draw(canvas, dismissal.top, opacity, theme.focusStyle?.base)
         postInvalidateOnAnimation()
     }
 
@@ -1685,7 +1804,10 @@ open class NativeLyricsView @JvmOverloads constructor(
                     view.refreshTypeface(typefaceRevision)
                     updateSpacing(view, position, document?.timing ?: "None")
                 }
-                is LyricInterludeView -> view.setTypography(typography)
+                is LyricInterludeView -> {
+                    view.setTypography(typography)
+                    view.setInkColor(theme.focusStyle?.base ?: Color.WHITE)
+                }
             }
         }
 

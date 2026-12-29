@@ -48,6 +48,7 @@ class PlaybackConnection(context:Context) {
     var requestSeek:(()->Boolean)?=null
     private var queueRequest=0L
     private var lyricKey:String?=null
+    private var lyricMediaRevision=-1L
     private var lyricGeneration=0L
     private var lyricJob:Job?=null
     private val receiver=object:BroadcastReceiver(){override fun onReceive(context:Context,intent:Intent){if(intent.action==YinNativeBridge.ACTION_STATE)publish()}}
@@ -63,7 +64,9 @@ class PlaybackConnection(context:Context) {
         val repeat=when(snapshot.mode){"single"->Player.REPEAT_MODE_ONE;"list"->Player.REPEAT_MODE_ALL;else->Player.REPEAT_MODE_OFF}
         val status=when{snapshot.preparing->Player.STATE_BUFFERING;snapshot.enginePrepared||current!=null->Player.STATE_READY;else->Player.STATE_IDLE}
         _state.value=PlaybackState(connected=true,currentMediaId=id,currentIndex=snapshot.index,mediaItemCount=rows.size,queueIds=rows.map { it.id },durationMs=snapshot.durationMs.toLong(),positionMs=snapshot.positionMs.toLong(),bufferedPositionMs=snapshot.positionMs.toLong(),sampledAtElapsedMs=snapshot.sampledAtElapsedMs,isPlaying=snapshot.playing,playWhenReady=snapshot.playing||snapshot.preparing,playbackState=status,playbackSpeed=snapshot.speed,repeatMode=repeat,shuffleEnabled=snapshot.mode=="random",pendingSeekMs=snapshot.positionMs.toLong().takeIf { snapshot.seekPending },currentTitle=current?.title,currentArtist=current?.artist,currentAlbum=current?.album,currentArtwork=current?.coverPath?.let { android.net.Uri.fromFile(java.io.File(it)).toString() }?:current?.artworkUrl,currentUri=current?.uri,queueMeta=rows.map { QueueMeta(it.title,it.artist,it.album,it.coverPath?.let { path -> android.net.Uri.fromFile(java.io.File(path)).toString() }?:it.artworkUrl,it.uri,it.durationMs) })
-        if(lyricKey!=id){
+        val revision=YinNativeBridge.grantedMediaRevision(native)
+        if(lyricKey!=id||lyricMediaRevision!=revision){
+            lyricMediaRevision=revision
             val request=++lyricGeneration
             lyricKey=id;lyricJob?.cancel();_yinLyrics.value=LyricsDocument(emptyList(),trackId=id)
             if(native!=null&&id!=null){
@@ -71,7 +74,7 @@ class PlaybackConnection(context:Context) {
                 // unselected sources or fake word timings are queried/generated.
                 lyricJob=scope.launch {
                     val document=runCatching { YinTracks.realLyrics(app,native,id,snapshot.durationMs.toLong()) }.getOrNull()
-                    if(document!=null&&lyricKey==id&&request==lyricGeneration){
+                    if(document!=null&&lyricKey==id&&request==lyricGeneration&&revision==YinNativeBridge.grantedMediaRevision(native)){
                         _yinLyrics.value=document
                         if(YinNativeBridge.notificationLyrics())YinNativeBridge.refreshNotificationLyrics()
                     }
@@ -97,7 +100,7 @@ class PlaybackConnection(context:Context) {
         main {
             val generation=++queueRequest
             val resolved=tracks.map { YinTracks.native(it) }
-            if(resolved.all { it!=null }){action(resolved.filterNotNull(),requiredIndex?:0);publish();return@main}
+            if(resolved.all { it!=null&&!YinNativeBridge.isGrantedAudio(it) }){action(resolved.filterNotNull(),requiredIndex?:0);publish();return@main}
             scope.launch {
                 val result=runCatching { withContext(Dispatchers.IO) {
                     val permissions=YinNativeBridge.persistedAudioGrants(app)
@@ -133,6 +136,26 @@ class PlaybackConnection(context:Context) {
     fun play()=main { YinNativeBridge.play(app);publish() }
     fun pause()=main { YinNativeBridge.pause(app);publish() }
     fun retryCurrent()=play()
+    fun refreshSnapshot() = main { publish() }
+
+    // A lyric selection is a playback request, unlike scrubbing the progress bar.
+    // Check both state and service on the main thread: a queue change can race
+    // the final finger-up before Compose has received its next frame.
+    fun playLyricAt(trackId: String, positionMs: Long) = main {
+        if (positionMs < 0L || _state.value.currentMediaId != trackId || requestSeek?.invoke() == true) return@main
+        val snapshot = YinNativeBridge.snapshot()
+        val song = snapshot.current() ?: return@main
+        if (YinTracks.register(app, song).id != trackId || snapshot.preparing) return@main
+        if (snapshot.durationMs > 0 && positionMs >= snapshot.durationMs) return@main
+        if (snapshot.enginePrepared && snapshot.durationMs > 0) {
+            YinNativeBridge.seek(positionMs)
+            if (!snapshot.playing) YinNativeBridge.play(app)
+        } else if (!snapshot.enginePrepared) {
+            // Cold-start snapshots have a queue but no engine to seek yet.
+            YinNativeBridge.playQueueAt(app, snapshot.tracks, snapshot.index, positionMs)
+        } else return@main
+        publish()
+    }
     fun seekTo(positionMs:Long){if(requestSeek?.invoke()==true)return;seekToDirect(positionMs)}
     fun seekToDirect(positionMs:Long)=main { YinNativeBridge.seek(positionMs);publish() }
     fun skipNext(){if(requestNext?.invoke()==true)return;main { YinNativeBridge.next(app);publish() }}
